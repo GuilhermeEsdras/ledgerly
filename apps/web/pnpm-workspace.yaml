@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+
+# TypeScript 7 (native) has no JS API yet; typescript-eslint, vue-tsc and openapi-typescript need 6.x.
+overrides:
+  typescript: ^6.0.3

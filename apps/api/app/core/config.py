@@ -1,0 +1,37 @@
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """App settings, read from environment variables (or a local .env file)."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "Mini Wallet API"
+    environment: str = "local"
+    database_url: str = "postgresql+psycopg://wallet:wallet@localhost:5432/wallet"
+
+    # The API is served under the same path everywhere: locally, behind the lab proxy and in
+    # production (e.g. /wallet/api/health). Must start with "/" and not end with "/".
+    api_prefix: str = "/wallet/api"
+
+    # Only needed when the front end runs on another origin (local dev).
+    # In production front and API share the same origin, so this stays empty.
+    cors_origins: list[str] = []
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, value: str) -> str:
+        # Neon and most providers hand out "postgres://" or "postgresql://" URLs.
+        # SQLAlchemy needs the driver in the scheme to use psycopg 3.
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
