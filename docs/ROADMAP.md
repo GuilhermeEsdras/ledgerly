@@ -5,7 +5,7 @@
 - [x] Monorepo layout (`apps/api`, `apps/web`), Makefile, docker-compose
 - [x] FastAPI app with settings, database session, layered folders, health checks
 - [x] Alembic wired to the app settings and models
-- [x] Nuxt app served under `/wallet/`, same-origin API calls, dev proxy
+- [x] Nuxt app served under `/ledgerly/`, same-origin API calls, dev proxy
 - [x] OpenAPI export → generated TypeScript types
 - [x] CI: Ruff, pytest and schema check (API); ESLint, typecheck, Vitest, types check and build (web)
 
@@ -35,12 +35,15 @@
 - [x] Deposit, withdrawal and transfer forms with loading, error and success states
 - [x] "Under the hood": request log, replay with the same key, race two withdrawals
 - [x] Mobile layout, keyboard focus, reduced motion
-- [x] Unit tests for money parsing, statement grouping and the chart
+- [x] English and Brazilian Portuguese, chosen from the browser and switchable in the header
+- [x] Ledgerly mark, favicons and social preview image
+- [x] Unit tests for money parsing, statement grouping, the chart and the translations
 
 ### Deploy
 
 - [x] Neon database and Vercel projects in São Paulo (see [DEPLOY.md](DEPLOY.md))
-- [x] Live at `lab.esdras.tech/wallet`
+- [x] Live at `lab.esdras.tech/ledgerly` (the old `/wallet` address redirects)
+- [x] The front end also works on its own Vercel address (`LEDGERLY_API_ORIGIN`)
 
 ## Later
 

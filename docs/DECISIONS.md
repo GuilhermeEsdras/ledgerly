@@ -57,11 +57,13 @@ Short records of the main technical choices: the context, the decision and its t
 **Status:** done
 
 - **Context:** the front end and the API are separate Vercel projects.
-- **Decision:** a small "lab" project proxies `lab.esdras.tech/wallet/*` to the front end and
-  `/wallet/api/*` to the API. The API serves its routes under `/wallet/api` itself, so the path
+- **Decision:** a small "lab" project proxies `lab.esdras.tech/ledgerly/*` to the front end and
+  `/ledgerly/api/*` to the API. The API serves its routes under `/ledgerly/api` itself, so the path
   is the same locally, through the proxy and in production.
 - **Trade-off:** one extra hop for browser requests. In exchange: no CORS, one domain for many
   projects, and each project still deploys independently.
+- **Also:** the front end can forward `/ledgerly/api/*` itself (a Nitro route rule, turned on by
+  `LEDGERLY_API_ORIGIN` at build time), so its own Vercel address works without the lab.
 
 ## 5. Serverless-friendly database access
 
@@ -94,3 +96,17 @@ Short records of the main technical choices: the context, the decision and its t
 - **Trade-off:** fine for demo money, not for real money. Sign-in with one account per visitor
   is on the roadmap; the services already take the account id as input, so auth becomes a
   check in the routers.
+
+## 8. Two languages without an i18n library
+
+**Status:** done
+
+- **Context:** the interface needs English and Brazilian Portuguese, rendered on the server
+  without a flash of the wrong language.
+- **Decision:** two typed message catalogs (`app/locales/en.ts`, `pt-BR.ts`) and a small
+  `useI18n()` composable. The language comes from a cookie or, on the first visit, from the
+  `Accept-Language` header, which the server can read too. Amounts stay in US dollars and are
+  only written the way each language writes numbers (`$1,284.50` / `US$ 1.284,50`).
+- **Trade-off:** no pluralization rules or lazy loading. In exchange: no dependency, and
+  TypeScript fails the build when the Portuguese catalog misses a key or a `t()` call names one
+  that doesn't exist. A unit test also checks that both catalogs use the same placeholders.

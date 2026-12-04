@@ -5,9 +5,9 @@
 ```text
                      lab.esdras.tech (lab proxy, Vercel)
                      │
-   /wallet/*  ───────┼──────────────▶  web  (Nuxt, Vercel)
+   /ledgerly/*  ───────┼──────────────▶  web  (Nuxt, Vercel)
                      │
-   /wallet/api/* ────┴──────────────▶  api  (FastAPI, Vercel Python Function)
+   /ledgerly/api/* ────┴──────────────▶  api  (FastAPI, Vercel Python Function)
                                          │
                                          ▼
                                      PostgreSQL (Neon, pooled connection)
@@ -15,7 +15,7 @@
 
 - The browser only ever talks to `lab.esdras.tech`. Front end and API share one origin, so
   there is no CORS configuration in production.
-- The API serves its routes under `/wallet/api` everywhere (locally, through the proxy and in
+- The API serves its routes under `/ledgerly/api` everywhere (locally, through the proxy and in
   production), so URLs never need rewriting and Swagger UI always finds its schema.
 - Wallet data is fetched in the browser only. Server rendering delivers the page shell, so the
   web project needs no API address of its own.
@@ -42,17 +42,18 @@ boundary, repositories own SQL.
 
 ```text
 apps/web/app/
-├─ pages/             routes (served under /wallet/)
+├─ pages/             routes (served under /ledgerly/)
 ├─ components/        balance card, action forms, statement, "under the hood" panel
-├─ composables/       useWalletApi() (typed client + request log), saved accounts, toasts
-├─ utils/             money parsing/formatting, statement grouping, chart path (unit tested)
+├─ composables/       useLedgerlyApi() (typed client + request log), useI18n(), saved accounts, toasts
+├─ locales/           en.ts and pt-BR.ts message catalogs (same keys, checked by TypeScript)
+├─ utils/             money parsing/formatting, i18n lookup, statement grouping, chart path (unit tested)
 └─ types/api.ts       generated from apps/api/openapi.json, never edited by hand
 ```
 
 ## A withdrawal, step by step
 
 1. The form turns "42.50" into `4250` cents and sends
-   `POST /wallet/api/accounts/{id}/withdrawals` with a new `Idempotency-Key`.
+   `POST /ledgerly/api/accounts/{id}/withdrawals` with a new `Idempotency-Key`.
 2. The router reads the body (Pydantic rejects floats and amounts out of range) and hands the
    work to `run_idempotent`.
 3. If the key is already stored, the stored response is returned and nothing else runs.
