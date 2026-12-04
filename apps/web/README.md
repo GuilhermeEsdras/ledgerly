@@ -1,12 +1,12 @@
-# Mini Wallet Web
+# Ledgerly Web
 
-Nuxt 4 + TypeScript, served under `/wallet/` (see `app.baseURL` in `nuxt.config.ts`).
+Nuxt 4 + TypeScript, served under `/ledgerly/` (see `app.baseURL` in `nuxt.config.ts`).
 
 ## Commands
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:3000/wallet/ (start the API too: `make dev-api`)
+pnpm dev          # http://localhost:3000/ledgerly/ (start the API too: `make dev-api`)
 pnpm lint         # ESLint
 pnpm typecheck    # vue-tsc
 pnpm test         # Vitest
@@ -16,17 +16,17 @@ pnpm build
 
 ## Pages
 
-- `/wallet/`: API status, the accounts saved in this browser, a form to open one, and a button
+- `/ledgerly/`: API status, the accounts saved in this browser, a form to open one, and a button
   that creates two demo accounts with a few movements.
-- `/wallet/accounts/{id}`: balance with a chart of the loaded statement, deposit/withdraw/transfer
+- `/ledgerly/accounts/{id}`: balance with a chart of the loaded statement, deposit/withdraw/transfer
   forms, the statement grouped by day, and "Under the hood" (request log, replay, race).
 
 ## How API calls work
 
-- Wallet data is fetched in the browser, on the same origin: `/wallet/api/...`. Locally, Nitro's
-  dev proxy forwards to `http://localhost:8000/wallet/api`; in production, the lab proxy forwards
+- Wallet data is fetched in the browser, on the same origin: `/ledgerly/api/...`. Locally, Nitro's
+  dev proxy forwards to `http://localhost:8000/ledgerly/api`; in production, the lab proxy forwards
   to the API project. No environment variables are needed.
-- `useWalletApi()` wraps every call: typed with `app/types/api.ts` (generated from the API's
+- `useLedgerlyApi()` wraps every call: typed with `app/types/api.ts` (generated from the API's
   OpenAPI schema; don't edit it by hand), turned into `ApiError` on failure, and recorded in the
   request log.
 - Each form keeps one `Idempotency-Key` per operation. A failed attempt keeps the key, so a retry

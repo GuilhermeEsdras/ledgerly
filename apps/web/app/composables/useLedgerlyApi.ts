@@ -1,3 +1,4 @@
+import type { MessageKey } from '~/locales/types'
 import type { components } from '~/types/api'
 
 type Schemas = components['schemas']
@@ -15,6 +16,13 @@ export class ApiError extends Error {
     message: string,
   ) {
     super(message)
+  }
+
+  /** The message in the visitor's language when the code is known; the API's text otherwise. */
+  localizedMessage(t: (key: MessageKey) => string): string {
+    const key = `errors.${this.code}` as MessageKey
+    const translated = t(key)
+    return translated === key ? this.message : translated
   }
 }
 
@@ -53,7 +61,7 @@ interface RequestOptions {
 
 let nextLogId = 1
 
-export function useWalletApi() {
+export function useLedgerlyApi() {
   const base = useRuntimeConfig().public.apiBase
   const log = useRequestLog()
 

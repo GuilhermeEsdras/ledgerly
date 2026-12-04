@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
  * Shows an amount in cents and counts up or down to a new value when it changes.
- * The animated value is rounded to whole cents on every frame, so formatCents never
+ * The animated value is rounded to whole cents on every frame, so the formatter never
  * receives a fraction. With reduced motion, it just jumps to the new value.
  */
 const props = defineProps<{ cents: number }>()
 
+const { money } = useI18n()
 const reducedMotion = usePrefersReducedMotion()
 const shown = ref(props.cents)
 let frame = 0
@@ -35,5 +36,5 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <span class="num">{{ formatCents(shown) }}</span>
+  <span class="num">{{ money(shown) }}</span>
 </template>

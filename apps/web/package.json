@@ -1,5 +1,5 @@
 {
-  "name": "mini-wallet-web",
+  "name": "ledgerly-web",
   "type": "module",
   "private": true,
   "scripts": {

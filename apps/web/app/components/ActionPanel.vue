@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ApiError, newIdempotencyKey } from '~/composables/useWalletApi'
+import { ApiError, newIdempotencyKey } from '~/composables/useLedgerlyApi'
+import type { MessageKey } from '~/locales/types'
 import { MAX_AMOUNT_CENTS, parseAmountToCents } from '~/utils/money'
 
 export type ActionKind = 'deposit' | 'withdrawal' | 'transfer'
@@ -15,15 +16,16 @@ export interface CompletedAction {
 const props = defineProps<{ accountId: string; balanceCents: number }>()
 const emit = defineEmits<{ completed: [action: CompletedAction] }>()
 
-const api = useWalletApi()
+const api = useLedgerlyApi()
 const { accounts: myAccounts } = useMyAccounts()
 const { show } = useToasts()
+const { t, money } = useI18n()
 
-const TABS: { kind: ActionKind; label: string }[] = [
-  { kind: 'deposit', label: 'Deposit' },
-  { kind: 'withdrawal', label: 'Withdraw' },
-  { kind: 'transfer', label: 'Transfer' },
-]
+const TABS = [
+  { kind: 'deposit', label: 'actions.deposit' },
+  { kind: 'withdrawal', label: 'actions.withdraw' },
+  { kind: 'transfer', label: 'actions.transfer' },
+] as const satisfies readonly { kind: ActionKind; label: MessageKey }[]
 const QUICK_AMOUNTS = [1000, 5000, 10000]
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -51,27 +53,30 @@ const toAccountId = computed(() =>
 )
 
 const amountError = computed(() => {
-  if (!amountText.value.trim()) return 'Enter an amount.'
-  if (amountCents.value === null) return 'Use a positive amount with up to two decimals.'
-  if (amountCents.value > MAX_AMOUNT_CENTS) return 'The limit per operation is $1,000,000.00.'
+  if (!amountText.value.trim()) return t('actions.enterAmount')
+  if (amountCents.value === null) return t('actions.invalidAmount')
+  if (amountCents.value > MAX_AMOUNT_CENTS) {
+    return t('actions.overLimit', { limit: money(MAX_AMOUNT_CENTS) })
+  }
   if (kind.value !== 'deposit' && amountCents.value > props.balanceCents) {
-    return `That's more than the available ${formatCents(props.balanceCents)}.`
+    return t('actions.overBalance', { balance: money(props.balanceCents) })
   }
   return null
 })
 
 const destinationError = computed(() => {
   if (kind.value !== 'transfer') return null
-  if (!toAccountId.value) return 'Choose who receives the money.'
-  if (!UUID.test(toAccountId.value)) return 'Paste a valid account ID.'
-  if (toAccountId.value === props.accountId) return 'Pick a different account.'
+  if (!toAccountId.value) return t('actions.chooseRecipient')
+  if (!UUID.test(toAccountId.value)) return t('actions.invalidId')
+  if (toAccountId.value === props.accountId) return t('actions.sameAccount')
   return null
 })
 
 const canSubmit = computed(() => !amountError.value && !destinationError.value)
 const submitLabel = computed(() => {
-  const amount = amountCents.value ? ` ${formatCents(amountCents.value)}` : ''
-  return { deposit: 'Deposit', withdrawal: 'Withdraw', transfer: 'Send' }[kind.value] + amount
+  const amount = amountCents.value ? ` ${money(amountCents.value)}` : ''
+  const verb = { deposit: 'actions.deposit', withdrawal: 'actions.withdraw', transfer: 'actions.send' } as const
+  return t(verb[kind.value]) + amount
 })
 
 watch(
@@ -93,10 +98,10 @@ async function submit() {
   try {
     if (kind.value === 'deposit') {
       await api.deposit(props.accountId, body, key)
-      show({ kind: 'success', title: `Deposited ${formatCents(body.amount_cents)}` })
+      show({ kind: 'success', title: t('actions.deposited', { amount: money(body.amount_cents) }) })
     } else if (kind.value === 'withdrawal') {
       await api.withdraw(props.accountId, body, key)
-      show({ kind: 'success', title: `Withdrew ${formatCents(body.amount_cents)}` })
+      show({ kind: 'success', title: t('actions.withdrew', { amount: money(body.amount_cents) }) })
     } else {
       const { data } = await api.transfer(
         { ...body, from_account_id: props.accountId, to_account_id: toAccountId.value },
@@ -104,7 +109,10 @@ async function submit() {
       )
       show({
         kind: 'success',
-        title: `Sent ${formatCents(body.amount_cents)} to ${data.to_account.owner_name}`,
+        title: t('actions.sent', {
+          amount: money(body.amount_cents),
+          name: data.to_account.owner_name,
+        }),
       })
     }
     emit('completed', {
@@ -119,7 +127,7 @@ async function submit() {
     touched.value = false
   } catch (error) {
     serverError.value =
-      error instanceof ApiError ? error.message : 'Something went wrong. Try again.'
+      error instanceof ApiError ? error.localizedMessage(t) : t('errors.unexpected_error')
   } finally {
     submitting.value = false
   }
@@ -127,8 +135,8 @@ async function submit() {
 </script>
 
 <template>
-  <section class="card panel rise" style="--i: 1" aria-label="Move money">
-    <div class="tabs" role="tablist" aria-label="Operation">
+  <section class="card panel rise" style="--i: 1" :aria-label="t('actions.region')">
+    <div class="tabs" role="tablist" :aria-label="t('actions.operation')">
       <button
         v-for="tab in TABS"
         :id="`tab-${tab.kind}`"
@@ -140,7 +148,7 @@ async function submit() {
         aria-controls="action-form"
         @click="kind = tab.kind"
       >
-        {{ tab.label }}
+        {{ t(tab.label) }}
       </button>
       <span class="indicator" :style="{ '--tab': TABS.findIndex((t) => t.kind === kind) }" />
     </div>
@@ -154,7 +162,7 @@ async function submit() {
       @submit.prevent="submit"
     >
       <div class="field">
-        <label class="label" for="amount">Amount (USD)</label>
+        <label class="label" for="amount">{{ t('actions.amount') }}</label>
         <div class="amount-input">
           <span class="currency" aria-hidden="true">$</span>
           <input
@@ -176,39 +184,41 @@ async function submit() {
             class="btn btn-sm"
             @click="amountText = (cents / 100).toFixed(2)"
           >
-            {{ formatCents(cents) }}
+            {{ money(cents) }}
           </button>
         </div>
         <p v-if="touched && amountError" id="amount-error" class="error-text">{{ amountError }}</p>
       </div>
 
       <div v-if="kind === 'transfer'" class="field">
-        <label class="label" for="destination">To</label>
+        <label class="label" for="destination">{{ t('actions.to') }}</label>
         <select id="destination" v-model="destination" class="input">
           <option v-for="item in recipients" :key="item.id" :value="item.id">
             {{ item.owner_name }} · {{ item.id.slice(0, 8) }}
           </option>
-          <option value="other">Another account (paste its ID)</option>
+          <option value="other">{{ t('actions.otherAccount') }}</option>
         </select>
         <input
           v-if="destination === 'other'"
           v-model="otherDestination"
           class="input mono"
-          placeholder="Account ID, e.g. 3f2b…"
-          aria-label="Destination account ID"
+          :placeholder="t('actions.destinationPlaceholder')"
+          :aria-label="t('actions.destinationLabel')"
           :aria-invalid="touched && !!destinationError"
         >
         <p v-if="touched && destinationError" class="error-text">{{ destinationError }}</p>
       </div>
 
       <div class="field">
-        <label class="label" for="description">Description <span class="hint">optional</span></label>
+        <label class="label" for="description">
+          {{ t('actions.description') }} <span class="hint">{{ t('actions.optional') }}</span>
+        </label>
         <input
           id="description"
           v-model="description"
           class="input"
           maxlength="140"
-          :placeholder="kind === 'deposit' ? 'Salary, refund…' : 'Rent, dinner…'"
+          :placeholder="t(kind === 'deposit' ? 'actions.depositPlaceholder' : 'actions.spendPlaceholder')"
         >
       </div>
 
@@ -216,7 +226,7 @@ async function submit() {
 
       <button class="btn btn-primary submit" type="submit" :disabled="submitting">
         <span v-if="submitting" class="spinner" aria-hidden="true" />
-        {{ submitting ? 'Processing…' : submitLabel }}
+        {{ submitting ? t('actions.processing') : submitLabel }}
       </button>
       <p class="key hint">
         Idempotency-Key <span class="mono">{{ idempotencyKey.slice(0, 13) }}…</span>

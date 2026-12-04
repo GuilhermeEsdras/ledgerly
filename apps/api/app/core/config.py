@@ -9,13 +9,13 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "Mini Wallet API"
+    app_name: str = "Ledgerly API"
     environment: str = "local"
     database_url: str = "postgresql+psycopg://wallet:wallet@localhost:5432/wallet"
 
     # The API is served under the same path everywhere: locally, behind the lab proxy and in
-    # production (e.g. /wallet/api/health). Must start with "/" and not end with "/".
-    api_prefix: str = "/wallet/api"
+    # production (e.g. /ledgerly/api/health). Must start with "/" and not end with "/".
+    api_prefix: str = "/ledgerly/api"
 
     # Only needed when the front end runs on another origin (local dev).
     # In production front and API share the same origin, so this stays empty.

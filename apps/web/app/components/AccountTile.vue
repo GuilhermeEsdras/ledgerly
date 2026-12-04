@@ -3,7 +3,8 @@ import type { SavedAccount } from '~/composables/useMyAccounts'
 
 const props = defineProps<{ account: SavedAccount; index: number }>()
 
-const api = useWalletApi()
+const api = useLedgerlyApi()
+const { t, money } = useI18n()
 const balance = ref<number | null>(null)
 const missing = ref(false)
 
@@ -29,7 +30,7 @@ const initials = computed(() =>
     :to="`/accounts/${account.id}`"
     class="card tile rise"
     :style="{ '--i': index }"
-    :aria-label="`Open ${account.owner_name}'s account`"
+    :aria-label="t('home.openAccount', { name: account.owner_name })"
   >
     <span class="avatar" aria-hidden="true">{{ initials }}</span>
     <span class="who">
@@ -37,7 +38,7 @@ const initials = computed(() =>
       <span class="id mono">{{ account.id.slice(0, 8) }}</span>
     </span>
     <span class="balance num">
-      <span v-if="balance !== null">{{ formatCents(balance) }}</span>
+      <span v-if="balance !== null">{{ money(balance) }}</span>
       <span v-else-if="missing" class="hint">unavailable</span>
       <span v-else class="skeleton" />
     </span>

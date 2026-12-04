@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import type { RequestLogEntry } from '~/composables/useWalletApi'
+import type { RequestLogEntry } from '~/composables/useLedgerlyApi'
 
 defineProps<{ entries: RequestLogEntry[]; canReplay: boolean; busy: boolean }>()
 defineEmits<{ replay: []; race: [] }>()
+
+const { t } = useI18n()
 
 function statusClass(entry: RequestLogEntry): string {
   if (entry.status === null) return 'fail'
@@ -14,35 +16,37 @@ function statusClass(entry: RequestLogEntry): string {
 <template>
   <section class="card hood rise" style="--i: 3" aria-labelledby="hood-title">
     <header>
-      <p class="eyebrow">Under the hood</p>
-      <h2 id="hood-title">See the safety rules work</h2>
+      <p class="eyebrow">{{ t('hood.eyebrow') }}</p>
+      <h2 id="hood-title">{{ t('hood.title') }}</h2>
       <p class="muted intro">
-        Every write carries an <span class="mono">Idempotency-Key</span>, and balances are
-        changed inside a locked database transaction. Try to break them:
+        {{ t('hood.introStart') }} <span class="mono">Idempotency-Key</span>,
+        {{ t('hood.introEnd') }}
       </p>
     </header>
 
     <div class="demos">
       <button type="button" class="btn demo" :disabled="!canReplay || busy" @click="$emit('replay')">
-        <strong>Send the last operation again</strong>
-        <span>Same key. The API replays its first answer, and the balance doesn't move.</span>
+        <strong>{{ t('hood.replayTitle') }}</strong>
+        <span>{{ t('hood.replayText') }}</span>
       </button>
       <button type="button" class="btn demo" :disabled="busy" @click="$emit('race')">
-        <strong>Race two withdrawals</strong>
-        <span>Both ask for the whole balance at the same moment. Only one can win.</span>
+        <strong>{{ t('hood.raceTitle') }}</strong>
+        <span>{{ t('hood.raceText') }}</span>
       </button>
     </div>
 
-    <ol class="log" aria-label="Recent API requests">
-      <li v-if="entries.length === 0" class="hint none">Requests from this tab will show up here.</li>
+    <ol class="log" :aria-label="t('hood.logLabel')">
+      <li v-if="entries.length === 0" class="hint none">{{ t('hood.logEmpty') }}</li>
       <li v-for="entry in entries" :key="entry.id" class="entry">
         <span class="method mono">{{ entry.method }}</span>
         <span class="path mono">{{ entry.path.replace(/[0-9a-f-]{36}/g, (id) => id.slice(0, 8)) }}</span>
         <span class="status mono" :class="statusClass(entry)">{{ entry.status ?? 'ERR' }}</span>
         <span class="meta mono">
           {{ entry.durationMs }} ms
-          <template v-if="entry.idempotencyKey"> · key {{ entry.idempotencyKey.slice(0, 8) }}</template>
-          <strong v-if="entry.replayed" class="replayed"> · replayed</strong>
+          <template v-if="entry.idempotencyKey">
+            · {{ t('hood.key') }} {{ entry.idempotencyKey.slice(0, 8) }}
+          </template>
+          <strong v-if="entry.replayed" class="replayed"> · {{ t('hood.replayed') }}</strong>
         </span>
       </li>
     </ol>

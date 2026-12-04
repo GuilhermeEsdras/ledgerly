@@ -1,4 +1,4 @@
-/* Mini Wallet: design tokens and a few shared building blocks.
+/* Ledgerly: design tokens and a few shared building blocks.
    Components keep their own layout in scoped styles; this file holds what they share. */
 
 :root {

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { CompletedAction } from '~/components/ActionPanel.vue'
-import { type Account, ApiError } from '~/composables/useWalletApi'
+import { type Account, ApiError } from '~/composables/useLedgerlyApi'
 import type { Transaction } from '~/utils/statement'
 
 const route = useRoute()
 const router = useRouter()
-const api = useWalletApi()
+const api = useLedgerlyApi()
 const { show } = useToasts()
 const { load, remember, forget } = useMyAccounts()
 const log = useRequestLog()
+const { t, money } = useI18n()
 
 const accountId = computed(() => String(route.params.id))
 const account = ref<Account | null>(null)
@@ -25,7 +26,7 @@ const demoBusy = ref(false)
 const lastWrite = ref<CompletedAction | null>(null)
 
 useHead(() => ({
-  title: account.value ? `${account.value.owner_name} · Mini Wallet` : 'Account · Mini Wallet',
+  title: `${account.value?.owner_name ?? t('account.pageTitle')} · Ledgerly`,
 }))
 
 async function loadAccount() {
@@ -64,7 +65,7 @@ async function loadMore() {
     transactions.value = [...transactions.value, ...data.items]
     nextCursor.value = data.next_cursor ?? null
   } catch {
-    show({ kind: 'error', title: 'Could not load older transactions' })
+    show({ kind: 'error', title: t('account.olderFailed') })
   } finally {
     loadingMore.value = false
   }
@@ -97,16 +98,16 @@ async function replayLastWrite() {
     const unchanged = account.value?.balance_cents === before
     show({
       kind: result.replayed && unchanged ? 'success' : 'info',
-      title: result.replayed ? 'Replayed, not repeated' : 'Request ran again',
+      title: result.replayed ? t('account.replayed') : t('account.ranAgain'),
       message: result.replayed
-        ? `Same key ${key.slice(0, 8)}: the API returned the stored response. Balance unchanged.`
+        ? t('account.replayedText', { key: key.slice(0, 8) })
         : undefined,
     })
   } catch (error) {
     show({
       kind: 'error',
-      title: 'Replay failed',
-      message: error instanceof ApiError ? error.message : undefined,
+      title: t('account.replayFailed'),
+      message: error instanceof ApiError ? error.localizedMessage(t) : undefined,
     })
   } finally {
     demoBusy.value = false
@@ -118,12 +119,16 @@ async function raceWithdrawals() {
   if (!account.value || demoBusy.value) return
   const balance = account.value.balance_cents
   if (balance === 0) {
-    show({ kind: 'info', title: 'Deposit something first', message: 'The race needs a balance.' })
+    show({
+      kind: 'info',
+      title: t('account.raceNeedsBalance'),
+      message: t('account.raceNeedsBalanceText'),
+    })
     return
   }
   demoBusy.value = true
   try {
-    const body = { amount_cents: balance, description: 'Race demo' }
+    const body = { amount_cents: balance, description: t('account.raceDescription') }
     const results = await Promise.allSettled([
       api.withdraw(accountId.value, body, crypto.randomUUID()),
       api.withdraw(accountId.value, body, crypto.randomUUID()),
@@ -132,11 +137,8 @@ async function raceWithdrawals() {
     await refresh()
     show({
       kind: won === 1 ? 'success' : 'error',
-      title: won === 1 ? 'One won, one was refused' : `${won} withdrawals went through`,
-      message:
-        won === 1
-          ? `The second request waited for the lock, saw ${formatCents(0)} and got 409.`
-          : undefined,
+      title: won === 1 ? t('account.raceOneWon') : t('account.raceManyWon', { count: won }),
+      message: won === 1 ? t('account.raceOneWonText', { zero: money(0) }) : undefined,
     })
   } finally {
     demoBusy.value = false
@@ -145,7 +147,7 @@ async function raceWithdrawals() {
 
 function forgetAccount() {
   forget(accountId.value)
-  show({ kind: 'info', title: 'Removed from this browser', message: 'The account still exists.' })
+  show({ kind: 'info', title: t('account.removed'), message: t('account.removedText') })
   router.push('/')
 }
 
@@ -170,32 +172,38 @@ watch(accountId, () => {
     </div>
 
     <section v-else-if="status === 'not-found'" class="card state">
-      <h1>Account not found</h1>
-      <p class="muted">This link doesn't match any account.</p>
+      <h1>{{ t('account.notFound') }}</h1>
+      <p class="muted">{{ t('account.notFoundText') }}</p>
       <div class="state-actions">
-        <button type="button" class="btn" @click="forgetAccount">Remove from this browser</button>
-        <NuxtLink to="/" class="btn btn-primary">Back to accounts</NuxtLink>
+        <button type="button" class="btn" @click="forgetAccount">
+          {{ t('account.removeHere') }}
+        </button>
+        <NuxtLink to="/" class="btn btn-primary">{{ t('account.back') }}</NuxtLink>
       </div>
     </section>
 
     <section v-else-if="status === 'error' || !account" class="card state">
-      <h1>Couldn't load this account</h1>
-      <p class="muted">The API didn't answer. It may be waking up; try again in a moment.</p>
+      <h1>{{ t('account.loadFailed') }}</h1>
+      <p class="muted">{{ t('account.loadFailedText') }}</p>
       <div class="state-actions">
-        <button type="button" class="btn btn-primary" @click="loadAccount">Try again</button>
+        <button type="button" class="btn btn-primary" @click="loadAccount">
+          {{ t('account.retry') }}
+        </button>
       </div>
     </section>
 
     <template v-else>
       <header class="account-head rise">
         <div>
-          <NuxtLink to="/" class="back">← All accounts</NuxtLink>
+          <NuxtLink to="/" class="back">{{ t('account.allAccounts') }}</NuxtLink>
           <h1>{{ account.owner_name }}</h1>
           <p class="id mono">{{ account.id }}</p>
         </div>
         <div class="head-actions">
-          <CopyButton :text="account.id" label="Copy account ID" />
-          <button type="button" class="btn btn-sm btn-ghost" @click="forgetAccount">Forget</button>
+          <CopyButton :text="account.id" :label="t('account.copyId')" />
+          <button type="button" class="btn btn-sm btn-ghost" @click="forgetAccount">
+            {{ t('account.forget') }}
+          </button>
         </div>
       </header>
 

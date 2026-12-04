@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { toasts, dismiss } = useToasts()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -11,7 +12,7 @@ const { toasts, dismiss } = useToasts()
           <p class="title">{{ toast.title }}</p>
           <p v-if="toast.message" class="message">{{ toast.message }}</p>
         </div>
-        <button class="close" type="button" aria-label="Dismiss" @click="dismiss(toast.id)">
+        <button class="close" type="button" :aria-label="t('common.dismiss')" @click="dismiss(toast.id)">
           ×
         </button>
       </div>

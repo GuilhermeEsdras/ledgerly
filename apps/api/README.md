@@ -1,7 +1,7 @@
-# Mini Wallet API
+# Ledgerly API
 
-FastAPI + SQLAlchemy 2.0 + PostgreSQL. Routes are served under `/wallet/api`
-(Swagger UI at `/wallet/api/docs`).
+FastAPI + SQLAlchemy 2.0 + PostgreSQL. Routes are served under `/ledgerly/api`
+(Swagger UI at `/ledgerly/api/docs`).
 
 ## Commands
 
@@ -22,7 +22,7 @@ The tests refuse to run against a host other than `localhost`.
 
 ## Endpoints
 
-All under `/wallet/api`. Amounts are integer cents. Write endpoints accept an optional
+All under `/ledgerly/api`. Amounts are integer cents. Write endpoints accept an optional
 `Idempotency-Key` header; a replayed answer carries `Idempotent-Replayed: true`.
 
 | Method | Path | Success | Errors |
@@ -60,6 +60,6 @@ returns `422 idempotency_key_reused`.
 | Variable | Default | Notes |
 |---|---|---|
 | `DATABASE_URL` | local Docker Postgres | `postgres://` URLs are converted to the psycopg driver |
-| `API_PREFIX` | `/wallet/api` | Same path locally and in production |
+| `API_PREFIX` | `/ledgerly/api` | Same path locally and in production |
 | `CORS_ORIGINS` | `[]` | JSON list; only for a front end on another origin |
 | `ENVIRONMENT` | `local` | |

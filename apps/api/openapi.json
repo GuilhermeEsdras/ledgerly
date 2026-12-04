@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Mini Wallet API",
+    "title": "Ledgerly API",
     "description": "Accounts, deposits, withdrawals and transfers. Amounts are integer cents.",
     "version": "0.1.0"
   },

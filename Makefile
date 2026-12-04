@@ -21,7 +21,7 @@ db-down: ## Stop local Postgres
 dev-api: ## Run the API with auto-reload on :8000
 	cd $(API) && uv run fastapi dev app/main.py --port 8000
 
-dev-web: ## Run the Nuxt app on :3000 (open http://localhost:3000/wallet/)
+dev-web: ## Run the Nuxt app on :3000 (open http://localhost:3000/ledgerly/)
 	cd $(WEB) && pnpm dev
 
 migrate: ## Apply database migrations

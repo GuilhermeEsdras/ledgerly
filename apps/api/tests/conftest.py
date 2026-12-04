@@ -45,7 +45,7 @@ def clean_tables() -> Iterator[None]:
 
 @pytest.fixture
 def client() -> TestClient:
-    # Requests like client.get("/health") go to /wallet/api/health, as in production.
+    # Requests like client.get("/health") go to /ledgerly/api/health, as in production.
     return TestClient(app, base_url=f"http://testserver{get_settings().api_prefix}")
 
 

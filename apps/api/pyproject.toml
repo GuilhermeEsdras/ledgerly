@@ -1,7 +1,7 @@
 [project]
-name = "mini-wallet-api"
+name = "ledgerly-api"
 version = "0.1.0"
-description = "Mini Wallet API: accounts, deposits, withdrawals and transfers with FastAPI and PostgreSQL"
+description = "Ledgerly API: accounts, deposits, withdrawals and transfers with FastAPI and PostgreSQL"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",

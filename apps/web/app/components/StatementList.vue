@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { groupByDay, signedAmount, TYPE_LABELS, type Transaction } from '~/utils/statement'
+import { groupByDay, signedAmount, type Transaction } from '~/utils/statement'
 
 const props = defineProps<{
   transactions: Transaction[]
@@ -9,33 +9,36 @@ const props = defineProps<{
 defineEmits<{ loadMore: [] }>()
 
 const { nameOf } = useMyAccounts()
-const days = computed(() => groupByDay(props.transactions))
+const { t, intl, money } = useI18n()
+const days = computed(() => groupByDay(props.transactions, new Date(), intl.value))
 
 function detail(transaction: Transaction): string | null {
   if (transaction.counterparty_account_id) {
     const name = nameOf(transaction.counterparty_account_id)
-    const who = name ?? `account ${transaction.counterparty_account_id.slice(0, 8)}`
-    const direction = transaction.type === 'transfer_in' ? 'From' : 'To'
-    return [`${direction} ${who}`, transaction.description].filter(Boolean).join(' · ')
+    const who = name ?? transaction.counterparty_account_id.slice(0, 8)
+    const direction = t(transaction.type === 'transfer_in' ? 'statement.from' : 'statement.to', {
+      name: who,
+    })
+    return [direction, transaction.description].filter(Boolean).join(' · ')
   }
   return transaction.description
 }
 
 function time(value: string): string {
-  return new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return new Date(value).toLocaleTimeString(intl.value, { hour: 'numeric', minute: '2-digit' })
 }
 </script>
 
 <template>
   <section class="card statement rise" style="--i: 2" aria-labelledby="statement-title">
     <header class="head">
-      <h2 id="statement-title">Statement</h2>
-      <span class="hint">Newest first</span>
+      <h2 id="statement-title">{{ t('statement.title') }}</h2>
+      <span class="hint">{{ t('statement.newestFirst') }}</span>
     </header>
 
     <div v-if="transactions.length === 0" class="empty">
-      <p>No transactions yet.</p>
-      <p class="hint">Make a deposit to get started.</p>
+      <p>{{ t('statement.empty') }}</p>
+      <p class="hint">{{ t('statement.emptyHint') }}</p>
     </div>
 
     <div v-for="day in days" :key="day.key" class="day">
@@ -67,7 +70,7 @@ function time(value: string): string {
             </svg>
           </span>
           <div class="what">
-            <p class="type">{{ TYPE_LABELS[transaction.type] }}</p>
+            <p class="type">{{ t(`types.${transaction.type}`) }}</p>
             <p class="detail">
               {{ time(transaction.created_at) }}<template v-if="detail(transaction)">
                 · {{ detail(transaction) }}</template
@@ -77,9 +80,9 @@ function time(value: string): string {
           <div class="money">
             <p class="num value" :class="signedAmount(transaction) > 0 ? 'amount-in' : 'amount-out'">
               {{ signedAmount(transaction) > 0 ? '+' : '−'
-              }}{{ formatCents(transaction.amount_cents) }}
+              }}{{ money(transaction.amount_cents) }}
             </p>
-            <p class="num after">{{ formatCents(transaction.balance_after_cents) }}</p>
+            <p class="num after">{{ money(transaction.balance_after_cents) }}</p>
           </div>
         </li>
       </TransitionGroup>
@@ -93,7 +96,7 @@ function time(value: string): string {
       @click="$emit('loadMore')"
     >
       <span v-if="loadingMore" class="spinner" aria-hidden="true" />
-      {{ loadingMore ? 'Loading…' : 'Load older transactions' }}
+      {{ loadingMore ? t('statement.loading') : t('statement.loadOlder') }}
     </button>
   </section>
 </template>

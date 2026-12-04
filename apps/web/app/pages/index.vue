@@ -1,27 +1,47 @@
 <script setup lang="ts">
-import { ApiError } from '~/composables/useWalletApi'
+import { ApiError } from '~/composables/useLedgerlyApi'
 
-useHead({ title: 'Mini Wallet' })
-
-const api = useWalletApi()
+const api = useLedgerlyApi()
 const router = useRouter()
 const { show } = useToasts()
+const { t } = useI18n()
 const { accounts, loaded, load, remember } = useMyAccounts()
 
-const apiOnline = ref<boolean | null>(null)
+type ApiStatus = 'checking' | 'waking' | 'online' | 'offline'
+const apiStatus = ref<ApiStatus>('checking')
 const ownerName = ref('')
 const creating = ref(false)
 const seeding = ref(false)
 
-onMounted(async () => {
-  load()
-  try {
-    await api.health()
-    apiOnline.value = true
-  } catch {
-    apiOnline.value = false
+// A serverless function and a database that scales to zero can take a few seconds to answer the
+// first request after a quiet period, so one failed check isn't enough to call the API down.
+const HEALTH_RETRY_DELAYS_MS = [1500, 4000]
+
+async function checkApi() {
+  apiStatus.value = 'checking'
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await api.health()
+      apiStatus.value = 'online'
+      return
+    } catch {
+      const delay = HEALTH_RETRY_DELAYS_MS[attempt]
+      if (delay === undefined) break
+      apiStatus.value = 'waking'
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
   }
+  apiStatus.value = 'offline'
+}
+
+onMounted(() => {
+  load()
+  checkApi()
 })
+
+function errorMessage(error: unknown): string | undefined {
+  return error instanceof ApiError ? error.localizedMessage(t) : undefined
+}
 
 async function createAccount() {
   const name = ownerName.value.trim()
@@ -30,14 +50,10 @@ async function createAccount() {
   try {
     const { data } = await api.createAccount(name)
     remember(data)
-    show({ kind: 'success', title: `Account opened for ${data.owner_name}` })
+    show({ kind: 'success', title: t('home.opened', { name: data.owner_name }) })
     await router.push(`/accounts/${data.id}`)
   } catch (error) {
-    show({
-      kind: 'error',
-      title: 'Could not open the account',
-      message: error instanceof ApiError ? error.message : undefined,
-    })
+    show({ kind: 'error', title: t('home.openFailed'), message: errorMessage(error) })
   } finally {
     creating.value = false
   }
@@ -50,62 +66,63 @@ async function createDemoAccounts() {
   try {
     const { data: ada } = await api.createAccount('Ada Lovelace')
     const { data: grace } = await api.createAccount('Grace Hopper')
-    await api.deposit(ada.id, { amount_cents: 250_000, description: 'Salary' }, crypto.randomUUID())
-    await api.deposit(grace.id, { amount_cents: 120_000, description: 'Salary' }, crypto.randomUUID())
-    await api.withdraw(ada.id, { amount_cents: 4_250, description: 'Groceries' }, crypto.randomUUID())
+    const salary = t('home.demoSalary')
+    await api.deposit(ada.id, { amount_cents: 250_000, description: salary }, crypto.randomUUID())
+    await api.deposit(grace.id, { amount_cents: 120_000, description: salary }, crypto.randomUUID())
+    await api.withdraw(
+      ada.id,
+      { amount_cents: 4_250, description: t('home.demoGroceries') },
+      crypto.randomUUID(),
+    )
     await api.transfer(
-      { from_account_id: ada.id, to_account_id: grace.id, amount_cents: 18_000, description: 'Dinner' },
+      {
+        from_account_id: ada.id,
+        to_account_id: grace.id,
+        amount_cents: 18_000,
+        description: t('home.demoDinner'),
+      },
       crypto.randomUUID(),
     )
     remember(grace)
     remember(ada)
-    show({ kind: 'success', title: 'Demo accounts ready', message: 'Ada and Grace, with some history.' })
+    show({ kind: 'success', title: t('home.demoReady'), message: t('home.demoReadyText') })
     await router.push(`/accounts/${ada.id}`)
   } catch (error) {
-    show({
-      kind: 'error',
-      title: 'Could not create the demo accounts',
-      message: error instanceof ApiError ? error.message : undefined,
-    })
+    show({ kind: 'error', title: t('home.demoFailed'), message: errorMessage(error) })
   } finally {
     seeding.value = false
   }
 }
 
-const FEATURES = [
-  {
-    title: 'Integer cents',
-    text: 'Amounts never touch floating point, from the database to the screen.',
-  },
-  {
-    title: 'Row locking',
-    text: 'Two withdrawals at the same moment can’t both spend the same money.',
-  },
-  {
-    title: 'Idempotent writes',
-    text: 'Retrying a request after a timeout never charges twice.',
-  },
-]
+const features = computed(() => [
+  { title: t('home.features.centsTitle'), text: t('home.features.centsText') },
+  { title: t('home.features.lockTitle'), text: t('home.features.lockText') },
+  { title: t('home.features.idempotencyTitle'), text: t('home.features.idempotencyText') },
+])
 </script>
 
 <template>
   <main class="page">
     <section class="hero">
-      <p class="status rise" :class="{ online: apiOnline, offline: apiOnline === false }">
+      <p
+        class="status rise"
+        :class="{ online: apiStatus === 'online', offline: apiStatus === 'offline' }"
+        role="status"
+      >
         <span class="dot" aria-hidden="true" />
-        {{ apiOnline === null ? 'Checking API…' : apiOnline ? 'API online' : 'API unreachable' }}
+        {{ t(`status.${apiStatus}`) }}
+        <button v-if="apiStatus === 'offline'" type="button" class="retry" @click="checkApi">
+          {{ t('status.retry') }}
+        </button>
       </p>
       <h1 class="rise" style="--i: 1">
-        A small wallet with<br >
-        <span class="gradient-text">serious money rules.</span>
+        {{ t('home.titleStart') }}<br >
+        <span class="gradient-text">{{ t('home.titleAccent') }}</span>
       </h1>
-      <p class="lead rise" style="--i: 2">
-        Open accounts, deposit, withdraw and transfer. Built with Nuxt, FastAPI and PostgreSQL to
-        show what keeps balances correct when requests retry or arrive at the same time.
-      </p>
+      <p class="lead rise" style="--i: 2">{{ t('home.lead') }}</p>
       <ul class="features">
         <li
-          v-for="(feature, index) in FEATURES"
+          v-for="(feature, index) in features"
           :key="feature.title"
           class="card feature rise"
           :style="{ '--i': index + 3 }"
@@ -119,33 +136,30 @@ const FEATURES = [
     <section class="accounts" aria-labelledby="accounts-title">
       <div class="accounts-head">
         <div>
-          <h2 id="accounts-title">Your accounts</h2>
-          <p class="hint">
-            Saved in this browser. There's no sign-in yet: anyone with an account's link can use
-            it, so keep it to demo money.
-          </p>
+          <h2 id="accounts-title">{{ t('home.accountsTitle') }}</h2>
+          <p class="hint">{{ t('home.accountsHint') }}</p>
         </div>
         <button type="button" class="btn" :disabled="seeding" @click="createDemoAccounts">
           <span v-if="seeding" class="spinner" aria-hidden="true" />
-          {{ seeding ? 'Creating…' : 'Try with two demo accounts' }}
+          {{ seeding ? t('home.creating') : t('home.demo') }}
         </button>
       </div>
 
       <form class="card create" @submit.prevent="createAccount">
         <div class="field grow">
-          <label class="label" for="owner">Open a new account</label>
+          <label class="label" for="owner">{{ t('home.newAccount') }}</label>
           <input
             id="owner"
             v-model="ownerName"
             class="input"
             maxlength="60"
-            placeholder="Account holder name"
+            :placeholder="t('home.holderPlaceholder')"
             autocomplete="off"
           >
         </div>
         <button class="btn btn-primary" type="submit" :disabled="creating || !ownerName.trim()">
           <span v-if="creating" class="spinner" aria-hidden="true" />
-          Open account
+          {{ t('home.open') }}
         </button>
       </form>
 
@@ -157,9 +171,7 @@ const FEATURES = [
           :index="index"
         />
       </div>
-      <p v-else-if="loaded" class="empty muted">
-        No accounts yet. Open one above, or start with the demo accounts.
-      </p>
+      <p v-else-if="loaded" class="empty muted">{{ t('home.empty') }}</p>
     </section>
   </main>
 </template>
@@ -202,6 +214,22 @@ const FEATURES = [
 
 .offline .dot {
   background: var(--out);
+}
+
+.retry {
+  margin-left: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.retry:hover {
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 h1 {

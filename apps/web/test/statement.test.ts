@@ -42,6 +42,19 @@ describe('groupByDay', () => {
     expect(days[0]!.items.map((item) => item.id)).toEqual([4, 3])
   })
 
+  it('labels days in the viewer language', () => {
+    const days = groupByDay(
+      [
+        tx(3, new Date(2026, 11, 4, 9).toISOString()),
+        tx(2, new Date(2026, 11, 3, 20).toISOString()),
+        tx(1, new Date(2026, 10, 20, 8).toISOString()),
+      ],
+      now,
+      'pt-BR',
+    )
+    expect(days.map((day) => day.label)).toEqual(['Hoje', 'Ontem', 'sex., 20 de nov.'])
+  })
+
   it('shows the year for older years', () => {
     const [day] = groupByDay([tx(1, new Date(2025, 0, 2).toISOString())], now)
     expect(day!.label).toBe('Thu, Jan 2, 2025')

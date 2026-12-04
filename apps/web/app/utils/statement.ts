@@ -5,13 +5,6 @@ export type TransactionType = Transaction['type']
 
 const INCOMING: ReadonlySet<TransactionType> = new Set(['deposit', 'transfer_in'])
 
-export const TYPE_LABELS: Record<TransactionType, string> = {
-  deposit: 'Deposit',
-  withdrawal: 'Withdrawal',
-  transfer_in: 'Transfer received',
-  transfer_out: 'Transfer sent',
-}
-
 export function isIncoming(type: TransactionType): boolean {
   return INCOMING.has(type)
 }
@@ -51,8 +44,11 @@ function dayLabel(date: Date, now: Date, locale: string): string {
   const startOf = (value: Date) =>
     new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
   const daysAgo = Math.round((startOf(now) - startOf(date)) / 86_400_000)
-  if (daysAgo === 0) return 'Today'
-  if (daysAgo === 1) return 'Yesterday'
+  if (daysAgo === 0 || daysAgo === 1) {
+    // "Today" / "Yesterday" in the viewer's language ("Hoje" / "Ontem" in Portuguese).
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day')
+    return relative.charAt(0).toLocaleUpperCase(locale) + relative.slice(1)
+  }
   return date.toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',

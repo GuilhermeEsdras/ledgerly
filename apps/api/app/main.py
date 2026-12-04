@@ -38,6 +38,6 @@ api.include_router(transfers.router)
 
 # The ASGI app that Vercel (and `fastapi dev`) runs: it mounts the API under API_PREFIX, so the
 # same URL works locally, through the lab proxy and in production. Mounting also gives Swagger UI
-# the right openapi.json URL (/wallet/api/openapi.json) with no extra configuration.
+# the right openapi.json URL (/ledgerly/api/openapi.json) with no extra configuration.
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.mount(settings.api_prefix, api)

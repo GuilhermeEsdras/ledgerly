@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Account } from '~/composables/useWalletApi'
+import type { Account } from '~/composables/useLedgerlyApi'
 import { buildSparkline } from '~/utils/sparkline'
 import { signedAmount, type Transaction } from '~/utils/statement'
 
 const props = defineProps<{ account: Account; transactions: Transaction[] }>()
+const { t, money } = useI18n()
 
 const WIDTH = 600
 const HEIGHT = 120
@@ -36,8 +37,8 @@ const totals = computed(() => {
 <template>
   <section class="card balance rise" aria-labelledby="balance-label">
     <div class="top">
-      <p id="balance-label" class="eyebrow">Available balance</p>
-      <span class="live"><span class="pulse" aria-hidden="true" />Live</span>
+      <p id="balance-label" class="eyebrow">{{ t('balance.available') }}</p>
+      <span class="live"><span class="pulse" aria-hidden="true" />{{ t('balance.live') }}</span>
     </div>
 
     <p class="amount">
@@ -72,20 +73,20 @@ const totals = computed(() => {
           class="line"
         />
       </svg>
-      <p v-else class="empty">Your balance chart appears after the first transaction.</p>
+      <p v-else class="empty">{{ t('balance.chartEmpty') }}</p>
     </div>
 
     <dl class="totals">
       <div>
-        <dt>Money in</dt>
-        <dd class="num amount-in">+{{ formatCents(totals.incoming) }}</dd>
+        <dt>{{ t('balance.moneyIn') }}</dt>
+        <dd class="num amount-in">+{{ money(totals.incoming) }}</dd>
       </div>
       <div>
-        <dt>Money out</dt>
-        <dd class="num">−{{ formatCents(totals.outgoing) }}</dd>
+        <dt>{{ t('balance.moneyOut') }}</dt>
+        <dd class="num">−{{ money(totals.outgoing) }}</dd>
       </div>
       <div>
-        <dt>Transactions</dt>
+        <dt>{{ t('balance.transactions') }}</dt>
         <dd class="num">{{ transactions.length }}</dd>
       </div>
     </dl>
