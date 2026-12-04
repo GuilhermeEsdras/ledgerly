@@ -1,13 +1,8 @@
-"""ORM models.
-
-Import every model here so Alembic sees it when autogenerating migrations.
-
-Next step (see docs/ROADMAP.md):
-- Account: id, owner_name, balance_cents (int, >= 0), created_at
-- Transaction: id, account_id, type (deposit / withdrawal / transfer_in / transfer_out),
-  amount_cents (int, > 0), idempotency_key (unique per account), created_at
-"""
+"""ORM models. Every model is imported here so Alembic sees it when autogenerating migrations."""
 
 from app.db.base import Base
+from app.models.account import Account
+from app.models.idempotency import IdempotencyKey
+from app.models.transaction import Transaction, TransactionType
 
-__all__ = ["Base"]
+__all__ = ["Account", "Base", "IdempotencyKey", "Transaction", "TransactionType"]
