@@ -5,7 +5,8 @@ PostgreSQL, GitHub Actions for CI.
 
 ## 1. Database (Neon)
 
-1. Create a Neon project (e.g. `mini-wallet`), region close to the Vercel functions.
+1. Create a Neon project (`mini-wallet`, region `aws-sa-east-1`, São Paulo), database and
+   role `wallet`.
 2. Copy the **pooled** connection string (host contains `-pooler`).
 3. Run the migrations from your machine:
 
@@ -18,21 +19,25 @@ PostgreSQL, GitHub Actions for CI.
 
 ## 2. API (Vercel)
 
-1. New Vercel project from this repository, **Root Directory** `apps/api`.
-   Vercel detects FastAPI and finds the app in `app/main.py`.
+1. New Vercel project from this repository (`mini-wallet-api`), **Root Directory** `apps/api`.
+   Vercel detects FastAPI and finds the app in `app/main.py`. `vercel.json` runs the function
+   in `gru1` (São Paulo), next to the database.
 2. Environment variables:
 
    | Name | Value |
    |---|---|
-   | `DATABASE_URL` | Neon pooled connection string |
+   | `DATABASE_URL` | Neon pooled connection string (type "sensitive") |
    | `ENVIRONMENT` | `production` |
 
 3. Deploy, then check `https://<api-project>.vercel.app/wallet/api/health/db`.
 
 ## 3. Front end (Vercel)
 
-1. New Vercel project from the same repository, **Root Directory** `apps/web`.
-2. No environment variables: the front end only calls `/wallet/api` on its own origin.
+1. New Vercel project from the same repository (`mini-wallet-web`), **Root Directory** `apps/web`,
+   Node 24.
+2. One variable, `ENABLE_EXPERIMENTAL_COREPACK=1`, so the build uses the pnpm version pinned in
+   `package.json`. The front end needs no API address: it only calls `/wallet/api` on its own
+   origin.
 3. Deploy, then check `https://<web-project>.vercel.app/wallet/`. The page loads; "API online"
    only shows through the lab, where `/wallet/api` exists.
 
@@ -48,6 +53,14 @@ variables are set:
 | `LAB_WALLET_API_ORIGIN` | `https://<api-project>.vercel.app` | `/wallet/api/*` (checked first) |
 
 Set them in the lab project and redeploy it. Without them, `/wallet` answers 404.
+
+## Project settings (both projects)
+
+- **Deployment Protection:** Vercel Authentication on previews only. Production URLs must stay
+  public, because the lab forwards visitors to them.
+- **Preview deployments:** off. **Skip unaffected projects:** on, so a push that only touches
+  `docs/` or the other app doesn't deploy.
+- Pushes to `main` deploy to production.
 
 ## Deploy budget
 
