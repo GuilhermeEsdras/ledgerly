@@ -35,9 +35,10 @@ PostgreSQL, GitHub Actions for CI.
 
 1. New Vercel project from the same repository (`miniwallet`), **Root Directory** `apps/web`,
    Node 24.
-2. One variable, `ENABLE_EXPERIMENTAL_COREPACK=1`, so the build uses the pnpm version pinned in
-   `package.json`. The front end needs no API address: it only calls `/wallet/api` on its own
-   origin.
+2. `vercel.json` runs install and build with the pnpm version pinned in `package.json`
+   (`npx pnpm@<version>`). Vercel's Corepack support only reads `packageManager` from the
+   repository root, which has no `package.json`, and its default pnpm can't read this lockfile.
+   The front end needs no environment variables: it only calls `/wallet/api` on its own origin.
 3. Deploy, then check `https://<web-project>.vercel.app/wallet/`. The page loads; "API online"
    only shows through the lab, where `/wallet/api` exists.
 
