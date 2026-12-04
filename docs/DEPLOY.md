@@ -50,10 +50,11 @@ variables are set:
 
 | Name | Value | Forwards |
 |---|---|---|
-| `LAB_WALLET_WEB_ORIGIN` | `https://<web-project>.vercel.app` | `/wallet` and `/wallet/*` |
-| `LAB_WALLET_API_ORIGIN` | `https://<api-project>.vercel.app` | `/wallet/api/*` (checked first) |
+| `LAB_WALLET_WEB_ORIGIN` | `https://miniwalletapp.vercel.app` | `/wallet` and `/wallet/*` |
+| `LAB_WALLET_API_ORIGIN` | `https://miniwalletapi.vercel.app` | `/wallet/api/*` (checked first) |
 
-Set them in the lab project and redeploy it. Without them, `/wallet` answers 404.
+Set them in the lab project and redeploy it. Without them, `/wallet` answers 404. They must
+also be listed in the lab's `turbo.json` task (`env`), or Turborepo hides them from the build.
 
 ## Project settings (both projects)
 

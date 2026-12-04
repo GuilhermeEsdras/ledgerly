@@ -37,10 +37,10 @@
 - [x] Mobile layout, keyboard focus, reduced motion
 - [x] Unit tests for money parsing, statement grouping and the chart
 
-## Next: deploy
+### Deploy
 
-- [ ] Database and Vercel projects (see [DEPLOY.md](DEPLOY.md))
-- [ ] Live at `lab.esdras.tech/wallet`
+- [x] Neon database and Vercel projects in São Paulo (see [DEPLOY.md](DEPLOY.md))
+- [x] Live at `lab.esdras.tech/wallet`
 
 ## Later
 
