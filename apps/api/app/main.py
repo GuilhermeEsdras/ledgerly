@@ -1,8 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
-from app.routers import health
+from app.core.errors import AppError
+from app.routers import accounts, health, transfers
+from app.schemas.error import ErrorDetail, ErrorResponse
 
 settings = get_settings()
 
@@ -19,9 +22,19 @@ if settings.cors_origins:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["Idempotent-Replayed"],
     )
 
+
+@api.exception_handler(AppError)
+def handle_app_error(_: Request, error: AppError) -> JSONResponse:
+    body = ErrorResponse(error=ErrorDetail(code=error.code, message=error.message))
+    return JSONResponse(status_code=error.status_code, content=body.model_dump())
+
+
 api.include_router(health.router)
+api.include_router(accounts.router)
+api.include_router(transfers.router)
 
 # The ASGI app that Vercel (and `fastapi dev`) runs: it mounts the API under API_PREFIX, so the
 # same URL works locally, through the lab proxy and in production. Mounting also gives Swagger UI
