@@ -26,12 +26,9 @@ export default defineNuxtConfig({
   css: ['~/assets/main.css'],
 
   runtimeConfig: {
-    // SSR requests go straight to the API deployment (no proxy on the server side).
-    // Production: NUXT_API_BASE_SERVER=https://<your-api>.vercel.app/wallet/api
-    apiBaseServer: 'http://localhost:8000/wallet/api',
     public: {
-      // Browser requests stay on the same origin: the lab proxy in production,
-      // Nitro's devProxy below in local dev. No CORS needed either way.
+      // Wallet data is fetched in the browser only, on the same origin: the lab proxy in
+      // production, Nitro's devProxy below in local dev. No CORS needed either way.
       apiBase: '/wallet/api',
     },
   },
