@@ -4,8 +4,18 @@ A small digital wallet: accounts, deposits, withdrawals, transfers and a transac
 The domain is simple on purpose, so the focus can be on what makes money-handling code correct:
 integer cents, database transactions with row locking, and idempotent writes.
 
-> **Status:** work in progress. The project skeleton, tooling, CI and health checks are in place;
-> the wallet features are being built (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+## What it does
+
+- Open accounts, then deposit, withdraw and transfer between them.
+- Read a statement grouped by day, with the balance after each movement, paged by cursor.
+- Watch the safety rules work from the account page ("Under the hood"):
+  - **Send the last operation again** repeats a request with the same `Idempotency-Key`;
+    the API replays its first answer and the balance doesn't move.
+  - **Race two withdrawals** fires two requests for the whole balance at the same moment;
+    row locking lets exactly one win, and the other gets `409 insufficient_funds`.
+- Every request the page makes is listed with its method, path, status and time.
+
+There is no sign-in yet: an account's id works as its access link, so it holds demo money only.
 
 **Live:** https://lab.esdras.tech/wallet (front end) · https://lab.esdras.tech/wallet/api/docs (API docs)
 
@@ -40,7 +50,6 @@ Requirements: [uv](https://docs.astral.sh/uv/), Node.js 22+, pnpm, and Docker (f
 ```bash
 make install        # API and web dependencies
 cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
 make db             # Postgres on :5432
 make migrate        # apply migrations
 make dev-api        # API on http://localhost:8000/wallet/api/docs
@@ -50,7 +59,9 @@ make dev-web        # front end on http://localhost:3000/wallet/
 The front end calls the API on the same origin (`/wallet/api`). Locally, Nuxt's dev proxy forwards
 those calls to the FastAPI server; in production, the lab proxy does. No CORS setup is needed.
 
-Run everything CI runs with `make check`. After changing an API route or schema, run
+Run everything CI runs with `make check`. The API tests need Postgres and empty the tables
+after each test; set `TEST_DATABASE_URL` to keep a separate test database. They refuse to run
+against a database that isn't on `localhost`. After changing an API route or schema, run
 `make openapi` to refresh the front end's generated types.
 
 ## Documentation

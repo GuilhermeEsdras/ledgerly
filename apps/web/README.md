@@ -6,7 +6,6 @@ Nuxt 4 + TypeScript, served under `/wallet/` (see `app.baseURL` in `nuxt.config.
 
 ```bash
 pnpm install
-cp .env.example .env
 pnpm dev          # http://localhost:3000/wallet/ (start the API too: `make dev-api`)
 pnpm lint         # ESLint
 pnpm typecheck    # vue-tsc
@@ -15,13 +14,23 @@ pnpm gen:api      # regenerate app/types/api.ts from ../api/openapi.json
 pnpm build
 ```
 
+## Pages
+
+- `/wallet/`: API status, the accounts saved in this browser, a form to open one, and a button
+  that creates two demo accounts with a few movements.
+- `/wallet/accounts/{id}`: balance with a chart of the loaded statement, deposit/withdraw/transfer
+  forms, the statement grouped by day, and "Under the hood" (request log, replay, race).
+
 ## How API calls work
 
-- **Browser:** calls `/wallet/api/...` on the same origin. Locally, Nitro's dev proxy forwards to
-  `http://localhost:8000/wallet/api`; in production, the lab proxy forwards to the API project.
-- **Server (SSR):** calls `NUXT_API_BASE_SERVER` directly.
-- `useApiBase()` picks the right one. Response types come from `app/types/api.ts`, generated
-  from the API's OpenAPI schema; don't edit that file by hand.
+- Wallet data is fetched in the browser, on the same origin: `/wallet/api/...`. Locally, Nitro's
+  dev proxy forwards to `http://localhost:8000/wallet/api`; in production, the lab proxy forwards
+  to the API project. No environment variables are needed.
+- `useWalletApi()` wraps every call: typed with `app/types/api.ts` (generated from the API's
+  OpenAPI schema; don't edit it by hand), turned into `ApiError` on failure, and recorded in the
+  request log.
+- Each form keeps one `Idempotency-Key` per operation. A failed attempt keeps the key, so a retry
+  can't apply twice; success or a change to the form starts a new one.
 
 ## Note on TypeScript
 

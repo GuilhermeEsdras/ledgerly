@@ -1,44 +1,56 @@
 # Decisions
 
 Short records of the main technical choices: the context, the decision and its trade-offs.
-Status "planned" means the decision is made and the implementation is on the roadmap.
 
 ## 1. Money is stored as integer cents
 
-**Status:** planned
+**Status:** done
 
 - **Context:** floating-point numbers can't represent most decimal amounts exactly
   (`0.1 + 0.2 != 0.3`), and rounding errors add up over many operations.
 - **Decision:** every amount is an integer number of cents (`balance_cents`, `amount_cents`),
   in the database, in the API and in the front end. Formatting to "$123.45" happens only at
-  display time (`formatCents`).
+  display time (`formatCents`). The front end parses what the user types ("12,50" or "$1,234.56")
+  into cents with string math, never with `parseFloat`. Amounts are capped at $1,000,000.00 per
+  operation.
 - **Trade-off:** one currency per account, with a fixed number of decimal places. Fine for this
   scope; multi-currency would need a currency column and per-currency precision.
 
 ## 2. Balance updates use row locking inside a transaction
 
-**Status:** planned
+**Status:** done
 
 - **Context:** two withdrawals hitting the same account at the same time can both read
   "balance = 100" and both succeed, leaving the balance negative.
 - **Decision:** withdrawals and transfers run in one database transaction that first locks the
   account row (`SELECT ... FOR UPDATE`), then checks the balance, writes the transaction record
   and updates the balance. A `CHECK (balance_cents >= 0)` constraint is the last line of defense.
-- **Transfers:** both accounts are locked in a fixed order (lowest id first), so two opposite
+- **Transfers:** both accounts are locked in a fixed order (sorted by id), so two opposite
   transfers can't deadlock waiting on each other.
+- **Proof:** `tests/test_concurrency.py` sends simultaneous requests from separate threads.
+  Without the lock, two withdrawals of the whole balance both succeed.
 - **Trade-off:** concurrent writes to the same account are serialized. That is the point; writes
   to different accounts still run in parallel.
 
 ## 3. Writes are idempotent (`Idempotency-Key` header)
 
-**Status:** planned
+**Status:** done
 
 - **Context:** clients retry. A timeout after the server processed a deposit, followed by a
   retry, must not deposit twice.
-- **Decision:** write endpoints accept an `Idempotency-Key` header. The key is stored with the
-  transaction under a unique constraint. If the same key arrives again, the API returns the
-  original result instead of repeating the operation.
-- **Trade-off:** clients must generate a key per logical operation (a UUID is enough).
+- **Decision:** write endpoints accept an `Idempotency-Key` header. The key is saved in its own
+  table (primary key), with the endpoint, a hash of the request body and the response, in the
+  same database transaction as the operation. If the key arrives again, the API returns the
+  stored response with the header `Idempotent-Replayed: true`.
+- **Details:**
+  - Same key with a different body or endpoint: `422 idempotency_key_reused`.
+  - Two requests with the same key at the same time: the second insert hits the primary key,
+    rolls back its whole operation and replays the first one's response.
+  - Errors are not stored. A withdrawal refused for lack of funds can be retried with the same
+    key after a deposit. The front end keeps the key until the operation succeeds or the user
+    changes the form.
+- **Trade-off:** clients must generate a key per logical operation (a UUID is enough), and the
+  table grows; keys can be deleted after a day (on the roadmap).
 
 ## 4. One origin for front end and API
 
@@ -70,3 +82,15 @@ Status "planned" means the decision is made and the implementation is on the roa
   CI workflow per app filtered by path. No Turborepo or workspaces.
 - **Trade-off:** no shared task cache. With two apps and fast pipelines, a monorepo tool would
   add more configuration than it saves.
+
+## 7. The account id is the access link, for now
+
+**Status:** done (until sign-in exists)
+
+- **Context:** a public demo needs to be usable without creating a login first.
+- **Decision:** account ids are random UUIDs and there is no authentication. Knowing an id is
+  enough to use the account, like an unlisted link. The browser remembers the accounts it
+  opened (`localStorage`).
+- **Trade-off:** fine for demo money, not for real money. Sign-in with one account per visitor
+  is on the roadmap; the services already take the account id as input, so auth becomes a
+  check in the routers.

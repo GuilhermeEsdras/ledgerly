@@ -28,31 +28,32 @@ PostgreSQL, GitHub Actions for CI.
    | `ENVIRONMENT` | `production` |
 
 3. Deploy, then check `https://<api-project>.vercel.app/wallet/api/health/db`.
-4. Settings → Git → **Ignored Build Step**: `git diff --quiet HEAD^ HEAD -- .`
-   (skips the deploy when nothing under `apps/api` changed).
 
 ## 3. Front end (Vercel)
 
 1. New Vercel project from the same repository, **Root Directory** `apps/web`.
-2. Environment variables:
-
-   | Name | Value |
-   |---|---|
-   | `NUXT_API_BASE_SERVER` | `https://<api-project>.vercel.app/wallet/api` |
-
-3. Same **Ignored Build Step** as the API.
+2. No environment variables: the front end only calls `/wallet/api` on its own origin.
+3. Deploy, then check `https://<web-project>.vercel.app/wallet/`. The page loads; "API online"
+   only shows through the lab, where `/wallet/api` exists.
 
 ## 4. Lab proxy (`lab.esdras.tech`)
 
-The `lab` repository forwards paths to each project. Add to its `vercel.json`:
+The lab is the `esdrastech-lab` Vercel project (app `apps/core/lab` in the
+`esdrastech-new-genesis` repository). Its `next.config.mjs` creates the rewrites when these
+variables are set:
 
-```json
-{ "source": "/wallet/api/:path*", "destination": "https://<api-project>.vercel.app/wallet/api/:path*" },
-{ "source": "/wallet", "destination": "https://<web-project>.vercel.app/wallet/" },
-{ "source": "/wallet/:path*", "destination": "https://<web-project>.vercel.app/wallet/:path*" }
-```
+| Name | Value | Forwards |
+|---|---|---|
+| `LAB_WALLET_WEB_ORIGIN` | `https://<web-project>.vercel.app` | `/wallet` and `/wallet/*` |
+| `LAB_WALLET_API_ORIGIN` | `https://<api-project>.vercel.app` | `/wallet/api/*` (checked first) |
 
-The API rule comes first so `/wallet/api/*` doesn't fall into the front end's rule.
+Set them in the lab project and redeploy it. Without them, `/wallet` answers 404.
+
+## Deploy budget
+
+The Vercel Hobby plan allows 100 deployments a day per account, previews included, and the
+lab and the other sites share that budget. Each push to `main` here costs up to two (API and
+web). An Ignored Build Step still counts as a deployment, so it doesn't save budget.
 
 ## Checklist after deploy
 

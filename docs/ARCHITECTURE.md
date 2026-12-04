@@ -6,7 +6,7 @@
                      lab.esdras.tech (lab proxy, Vercel)
                      │
    /wallet/*  ───────┼──────────────▶  web  (Nuxt, Vercel)
-                     │                   │ SSR calls go straight to the API
+                     │
    /wallet/api/* ────┴──────────────▶  api  (FastAPI, Vercel Python Function)
                                          │
                                          ▼
@@ -17,8 +17,8 @@
   there is no CORS configuration in production.
 - The API serves its routes under `/wallet/api` everywhere (locally, through the proxy and in
   production), so URLs never need rewriting and Swagger UI always finds its schema.
-- During server-side rendering, Nuxt calls the API deployment directly
-  (`NUXT_API_BASE_SERVER`), skipping the proxy hop.
+- Wallet data is fetched in the browser only. Server rendering delivers the page shell, so the
+  web project needs no API address of its own.
 
 ## API structure
 
@@ -43,10 +43,25 @@ boundary, repositories own SQL.
 ```text
 apps/web/app/
 ├─ pages/             routes (served under /wallet/)
-├─ composables/       useApiBase(): server vs browser API base URL
-├─ utils/             formatCents() and other pure helpers (unit tested)
+├─ components/        balance card, action forms, statement, "under the hood" panel
+├─ composables/       useWalletApi() (typed client + request log), saved accounts, toasts
+├─ utils/             money parsing/formatting, statement grouping, chart path (unit tested)
 └─ types/api.ts       generated from apps/api/openapi.json, never edited by hand
 ```
+
+## A withdrawal, step by step
+
+1. The form turns "42.50" into `4250` cents and sends
+   `POST /wallet/api/accounts/{id}/withdrawals` with a new `Idempotency-Key`.
+2. The router reads the body (Pydantic rejects floats and amounts out of range) and hands the
+   work to `run_idempotent`.
+3. If the key is already stored, the stored response is returned and nothing else runs.
+4. Otherwise the service locks the account row (`SELECT ... FOR UPDATE`), checks the balance,
+   writes the transaction row with `balance_after_cents`, and updates the balance.
+5. The key and the response are inserted in the same database transaction, then it commits.
+   A refusal (`409 insufficient_funds`) rolls everything back and stores nothing.
+6. The front end shows the new balance and adds the row to the statement; the request appears
+   in the "Under the hood" log.
 
 ## API contract
 
