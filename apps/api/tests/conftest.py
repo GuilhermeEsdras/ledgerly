@@ -22,9 +22,15 @@ from app.main import app  # noqa: E402
 API_DIR = Path(__file__).resolve().parents[1]
 
 
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database() -> None:
     """Build the schema with the real migrations, so they are tested too."""
+    # Every test empties the tables, so never run against a remote (e.g. production) database.
+    if engine.url.host not in LOCAL_HOSTS:
+        pytest.exit(f"Refusing to run tests against {engine.url.host}: use a local database.")
     command.upgrade(Config(str(API_DIR / "alembic.ini")), "head")
 
 
