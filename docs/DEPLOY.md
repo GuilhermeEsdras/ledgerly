@@ -70,13 +70,15 @@ The old address `lab.esdras.tech/wallet` redirects to `/ledgerly`.
   public, because the lab forwards visitors to them.
 - **Preview deployments:** off. **Skip unaffected projects:** on, so a push that only touches
   `docs/` or the other app doesn't deploy.
-- Pushes to `main` deploy to production.
+- Pushes to `main` can deploy Ledgerly Web to production. The API requires an explicit
+  production deploy. `apps/api/vercel.json` disables automatic Git deployments for `main`.
 
 ## Deploy budget
 
 The Vercel Hobby plan allows 100 deployments a day per account, previews included, and the
-lab and the other sites share that budget. Each push to `main` here costs up to two (API and
-web). An Ignored Build Step still counts as a deployment, so it doesn't save budget.
+lab and the other sites share that budget. A push to `main` can use one slot for Ledgerly Web.
+An explicit production deploy of the API uses a separate slot. An Ignored Build Step still
+counts toward the budget.
 
 ## Checklist after deploy
 
