@@ -19,7 +19,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.db.session import engine  # noqa: E402
 from app.main import app  # noqa: E402
 
-API_DIR = Path(__file__).resolve().parents[1]
+API_DIR = Path(__file__).resolve().parents[2]
 
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
