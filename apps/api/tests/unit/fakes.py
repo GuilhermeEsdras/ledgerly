@@ -1,0 +1,107 @@
+"""In-memory stand-ins for the ports, so use cases are tested without Postgres.
+
+They keep the contract that matters (commit/rollback, not-found, conflicting keys) and skip
+what only a real database can prove (row locks), which tests/integration covers.
+"""
+
+from __future__ import annotations
+
+import copy
+import uuid
+from dataclasses import replace
+from datetime import UTC, datetime
+
+from app.application.ports import KeyAlreadyStored, StoredResponse
+from app.domain.account import Account
+from app.domain.errors import AccountNotFound
+from app.domain.transaction import Transaction
+
+
+class FakeAccounts:
+    def __init__(self, rows: dict[uuid.UUID, Account]) -> None:
+        self.rows = rows
+        self.locked: list[uuid.UUID] = []
+
+    def add(self, account: Account) -> Account:
+        stored = replace(account, created_at=datetime.now(UTC))
+        self.rows[account.id] = stored
+        return copy.copy(stored)
+
+    def get(self, account_id: uuid.UUID) -> Account:
+        if account_id not in self.rows:
+            raise AccountNotFound()
+        return copy.copy(self.rows[account_id])
+
+    def get_for_update(self, account_id: uuid.UUID) -> Account:
+        account = self.get(account_id)
+        self.locked.append(account_id)
+        return account
+
+    def save(self, account: Account) -> None:
+        self.rows[account.id] = copy.copy(account)
+
+
+class FakeTransactions:
+    def __init__(self, rows: list[Transaction]) -> None:
+        self.rows = rows
+
+    def add(self, transaction: Transaction) -> Transaction:
+        stored = replace(transaction, id=len(self.rows) + 1, created_at=datetime.now(UTC))
+        self.rows.append(stored)
+        return stored
+
+    def list_page(
+        self, account_id: uuid.UUID, *, limit: int, before: int | None
+    ) -> list[Transaction]:
+        mine = [row for row in reversed(self.rows) if row.account_id == account_id]
+        if before is not None:
+            mine = [row for row in mine if row.id is not None and row.id < before]
+        return mine[:limit]
+
+
+class FakeIdempotency:
+    def __init__(self, rows: dict[str, StoredResponse]) -> None:
+        self.rows = rows
+        # Simulates a concurrent request that committed the same key a moment earlier.
+        self.committed_elsewhere: dict[str, StoredResponse] = {}
+
+    def get(self, key: str) -> StoredResponse | None:
+        return self.rows.get(key)
+
+    def save(self, key: str, response: StoredResponse) -> None:
+        if key in self.committed_elsewhere:
+            raise KeyAlreadyStored(key)
+        if key in self.rows:
+            raise KeyAlreadyStored(key)
+        self.rows[key] = response
+
+
+class FakeUnitOfWork:
+    """State lives in plain dicts; rollback restores the snapshot taken at the last commit."""
+
+    def __init__(self) -> None:
+        self._accounts: dict[uuid.UUID, Account] = {}
+        self._transactions: list[Transaction] = []
+        self._keys: dict[str, StoredResponse] = {}
+        self.accounts = FakeAccounts(self._accounts)
+        self.transactions = FakeTransactions(self._transactions)
+        self.idempotency = FakeIdempotency(self._keys)
+        self.commits = 0
+        self._snapshot = self._take_snapshot()
+
+    def commit(self) -> None:
+        self.commits += 1
+        self._snapshot = self._take_snapshot()
+
+    def rollback(self) -> None:
+        accounts, transactions, keys = copy.deepcopy(self._snapshot)
+        self._accounts.clear()
+        self._accounts.update(accounts)
+        self._transactions[:] = transactions
+        self._keys.clear()
+        self._keys.update(keys)
+        # The conflicting key is visible once our transaction is over.
+        self._keys.update(self.idempotency.committed_elsewhere)
+
+    def _take_snapshot(self) -> tuple[dict, list, dict]:
+        return copy.deepcopy((self._accounts, self._transactions, self._keys))

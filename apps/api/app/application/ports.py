@@ -1,0 +1,82 @@
+"""What the use cases need from the outside world, described as interfaces (Protocols).
+
+The use cases depend on these shapes, not on SQLAlchemy. Production plugs in the classes in
+app/infrastructure; the unit tests plug in dictionaries (tests/unit/fakes.py). That is the
+Dependency Inversion in SOLID: the inner layer owns the interface, the outer layer implements it.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from app.domain.account import Account
+from app.domain.transaction import Transaction
+
+
+@dataclass(frozen=True, slots=True)
+class StoredResponse:
+    """The first answer given to a write that carried an Idempotency-Key."""
+
+    endpoint: str
+    request_hash: str
+    status_code: int
+    body: dict[str, Any]
+
+
+class KeyAlreadyStored(Exception):
+    """Another request saved the same Idempotency-Key first (a concurrent retry)."""
+
+
+class AccountRepository(Protocol):
+    def add(self, account: Account) -> Account:
+        """Insert a new account and return it with the values storage assigned."""
+        ...
+
+    def get(self, account_id: uuid.UUID) -> Account:
+        """Read an account. Raises AccountNotFound."""
+        ...
+
+    def get_for_update(self, account_id: uuid.UUID) -> Account:
+        """Read and lock an account until the transaction ends. Raises AccountNotFound."""
+        ...
+
+    def save(self, account: Account) -> None:
+        """Write back the balance of an account read with get_for_update."""
+        ...
+
+
+class TransactionRepository(Protocol):
+    def add(self, transaction: Transaction) -> Transaction:
+        """Append a statement line and return it with its id and created_at."""
+        ...
+
+    def list_page(
+        self, account_id: uuid.UUID, *, limit: int, before: int | None
+    ) -> list[Transaction]:
+        """Newest first, with ids lower than `before` when given."""
+        ...
+
+
+class IdempotencyStore(Protocol):
+    def get(self, key: str) -> StoredResponse | None: ...
+
+    def save(self, key: str, response: StoredResponse) -> None:
+        """Store the response in the current transaction. Raises KeyAlreadyStored."""
+        ...
+
+
+class UnitOfWork(Protocol):
+    """One database transaction and the repositories that work inside it.
+
+    Nothing is saved until commit(). rollback() undoes everything since the last commit.
+    """
+
+    accounts: AccountRepository
+    transactions: TransactionRepository
+    idempotency: IdempotencyStore
+
+    def commit(self) -> None: ...
+
+    def rollback(self) -> None: ...
