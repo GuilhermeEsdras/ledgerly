@@ -8,27 +8,32 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
-from app.main import app
 
-
-def run_at_once(*calls: Callable[[TestClient], int]) -> list[int]:
+@pytest.fixture
+def run_at_once(app: FastAPI, base_url: str):
     """Start every call at the same moment and return their status codes."""
-    barrier = Barrier(len(calls))
-    base_url = f"http://testserver{get_settings().api_prefix}"
 
-    def run(call: Callable[[TestClient], int]) -> int:
-        with TestClient(app, base_url=base_url) as client:
-            barrier.wait()
-            return call(client)
+    def run_all(*calls: Callable[[TestClient], int]) -> list[int]:
+        barrier = Barrier(len(calls))
 
-    with ThreadPoolExecutor(max_workers=len(calls)) as pool:
-        return list(pool.map(run, calls))
+        def run(call: Callable[[TestClient], int]) -> int:
+            with TestClient(app, base_url=base_url) as client:
+                barrier.wait()
+                return call(client)
+
+        with ThreadPoolExecutor(max_workers=len(calls)) as pool:
+            return list(pool.map(run, calls))
+
+    return run_all
 
 
-def test_two_simultaneous_withdrawals_cannot_overdraw(client: TestClient, make_account) -> None:
+def test_two_simultaneous_withdrawals_cannot_overdraw(
+    client: TestClient, make_account, run_at_once
+) -> None:
     account_id = make_account(balance_cents=100)
 
     def withdraw_all(c: TestClient) -> int:
@@ -40,7 +45,9 @@ def test_two_simultaneous_withdrawals_cannot_overdraw(client: TestClient, make_a
     assert client.get(f"/accounts/{account_id}").json()["balance_cents"] == 0
 
 
-def test_simultaneous_retries_with_same_key_deposit_once(client: TestClient, make_account) -> None:
+def test_simultaneous_retries_with_same_key_deposit_once(
+    client: TestClient, make_account, run_at_once
+) -> None:
     account_id = make_account()
 
     def deposit(c: TestClient) -> int:
@@ -56,7 +63,9 @@ def test_simultaneous_retries_with_same_key_deposit_once(client: TestClient, mak
     assert client.get(f"/accounts/{account_id}").json()["balance_cents"] == 1000
 
 
-def test_opposite_transfers_at_once_do_not_deadlock(client: TestClient, make_account) -> None:
+def test_opposite_transfers_at_once_do_not_deadlock(
+    client: TestClient, make_account, run_at_once
+) -> None:
     ada = make_account("Ada", balance_cents=1000)
     grace = make_account("Grace", balance_cents=1000)
 

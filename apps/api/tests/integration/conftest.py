@@ -1,41 +1,63 @@
+"""Integration tests: the real app against a real Postgres.
+
+Row locks and constraints are part of what is tested, so there is no SQLite stand-in.
+TEST_DATABASE_URL lets a developer keep a separate test database; CI uses DATABASE_URL.
+"""
+
 import os
+from collections.abc import Iterator
+from pathlib import Path
 
-# Tests run against a real Postgres (row locks and constraints are part of what we test).
-# TEST_DATABASE_URL lets a developer keep a separate test database; CI just uses DATABASE_URL.
-# This must happen before the app is imported, because the engine is created at import time.
-if test_url := os.environ.get("TEST_DATABASE_URL"):
-    os.environ["DATABASE_URL"] = test_url
+import pytest
+from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
 
-from collections.abc import Iterator  # noqa: E402
-from pathlib import Path  # noqa: E402
-
-import pytest  # noqa: E402
-from alembic.config import Config  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
-
-from alembic import command  # noqa: E402
-from app.core.config import get_settings  # noqa: E402
-from app.db.session import engine  # noqa: E402
-from app.main import app  # noqa: E402
+from alembic import command
+from app.interfaces.http.app import create_app
+from app.settings import Settings
 
 API_DIR = Path(__file__).resolve().parents[2]
-
-
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
+@pytest.fixture(scope="session")
+def settings() -> Settings:
+    if test_url := os.environ.get("TEST_DATABASE_URL"):
+        return Settings(database_url=test_url)
+    return Settings()
+
+
+@pytest.fixture(scope="session")
+def app(settings: Settings) -> FastAPI:
+    return create_app(settings)
+
+
+@pytest.fixture(scope="session")
+def engine(app: FastAPI) -> Engine:
+    return app.state.engine
+
+
+@pytest.fixture(scope="session")
+def base_url(settings: Settings) -> str:
+    # Requests like client.get("/health") go to /ledgerly/api/health, as in production.
+    return f"http://testserver{settings.api_prefix}"
+
+
 @pytest.fixture(scope="session", autouse=True)
-def migrated_database() -> None:
+def migrated_database(engine: Engine, settings: Settings) -> None:
     """Build the schema with the real migrations, so they are tested too."""
     # Every test empties the tables, so never run against a remote (e.g. production) database.
     if engine.url.host not in LOCAL_HOSTS:
         pytest.exit(f"Refusing to run tests against {engine.url.host}: use a local database.")
-    command.upgrade(Config(str(API_DIR / "alembic.ini")), "head")
+    config = Config(str(API_DIR / "alembic.ini"))
+    config.attributes["database_url"] = settings.database_url
+    command.upgrade(config, "head")
 
 
 @pytest.fixture(autouse=True)
-def clean_tables() -> Iterator[None]:
+def clean_tables(engine: Engine) -> Iterator[None]:
     yield
     with engine.begin() as connection:
         connection.execute(
@@ -44,9 +66,8 @@ def clean_tables() -> Iterator[None]:
 
 
 @pytest.fixture
-def client() -> TestClient:
-    # Requests like client.get("/health") go to /ledgerly/api/health, as in production.
-    return TestClient(app, base_url=f"http://testserver{get_settings().api_prefix}")
+def client(app: FastAPI, base_url: str) -> TestClient:
+    return TestClient(app, base_url=base_url)
 
 
 @pytest.fixture

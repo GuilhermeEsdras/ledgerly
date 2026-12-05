@@ -14,6 +14,9 @@ class ErrorCode(StrEnum):
     codes and its translations are checked against them.
     """
 
+    # A request that doesn't match the schema. Raised by the HTTP layer, listed here so the
+    # enum is the complete list a client must handle.
+    VALIDATION_ERROR = "validation_error"
     ACCOUNT_NOT_FOUND = "account_not_found"
     INSUFFICIENT_FUNDS = "insufficient_funds"
     SAME_ACCOUNT_TRANSFER = "same_account_transfer"

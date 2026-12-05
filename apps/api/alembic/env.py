@@ -3,8 +3,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.core.config import get_settings
-from app.models import Base
+from app.infrastructure import orm  # noqa: F401  (registers the tables on Base.metadata)
+from app.infrastructure.db.base import Base
+from app.settings import get_settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -20,9 +21,10 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 target_metadata = Base.metadata
 
-# The database URL comes from the app settings (DATABASE_URL), never from alembic.ini.
-# "%" is escaped because alembic.ini values go through configparser interpolation.
-config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
+# The database URL comes from the app settings (DATABASE_URL), never from alembic.ini. Tests pass
+# theirs in config.attributes. "%" is escaped for alembic.ini's configparser interpolation.
+database_url = config.attributes.get("database_url") or get_settings().database_url
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

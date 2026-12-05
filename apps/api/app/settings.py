@@ -1,3 +1,9 @@
+"""Settings from environment variables (or a local .env file).
+
+Only the composition root (app/main.py, alembic/env.py, scripts) reads them. Everything else
+receives a Settings object, so tests can build the app with any values they need.
+"""
+
 from functools import lru_cache
 
 from pydantic import field_validator
@@ -5,8 +11,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """App settings, read from environment variables (or a local .env file)."""
-
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "Ledgerly API"

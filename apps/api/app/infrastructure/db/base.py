@@ -13,7 +13,7 @@ NAMING_CONVENTION = {
 
 
 class Base(DeclarativeBase):
-    """Base class for all ORM models. Alembic reads Base.metadata to autogenerate migrations."""
+    """Base class for all ORM rows. Alembic reads Base.metadata to autogenerate migrations."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
     # Read server-generated values (created_at, identity ids) back with INSERT ... RETURNING

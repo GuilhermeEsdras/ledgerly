@@ -3,7 +3,7 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from app.schemas.money import MAX_AMOUNT_CENTS
+from app.domain.money import MAX_OPERATION_CENTS
 
 
 def test_deposit_adds_to_balance(client: TestClient, make_account) -> None:
@@ -55,7 +55,7 @@ def test_withdrawing_the_whole_balance_is_allowed(client: TestClient, make_accou
     assert response.json()["balance_after_cents"] == 0
 
 
-@pytest.mark.parametrize("amount", [0, -5, 10.5, "10", MAX_AMOUNT_CENTS + 1])
+@pytest.mark.parametrize("amount", [0, -5, 10.5, "10", MAX_OPERATION_CENTS + 1])
 def test_amount_must_be_a_positive_whole_number_of_cents(
     client: TestClient, make_account, amount: object
 ) -> None:
