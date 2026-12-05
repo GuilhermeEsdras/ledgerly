@@ -51,7 +51,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Accounts
+         * @description Several accounts at once, in the order asked: one request for a whole list of cards.
+         */
+        get: operations["list_accounts_accounts_get"];
         put?: never;
         /**
          * Create Account
@@ -194,21 +198,49 @@ export interface components {
             /** Owner Name */
             owner_name: string;
         };
+        /**
+         * ErrorCode
+         * @description Every stable code a client may receive in {"error": {"code": ...}}.
+         *
+         *     The OpenAPI schema exposes this enum, so the front end's generated types list the same
+         *     codes and its translations are checked against them.
+         * @enum {string}
+         */
+        ErrorCode: "validation_error" | "account_not_found" | "insufficient_funds" | "same_account_transfer" | "invalid_amount" | "invalid_owner_name" | "idempotency_key_reused";
         /** ErrorDetail */
         ErrorDetail: {
-            /** Code */
-            code: string;
+            code: components["schemas"]["ErrorCode"];
             /** Message */
             message: string;
+            /**
+             * Fields
+             * @description Only for validation_error: one entry per invalid field.
+             */
+            fields?: components["schemas"]["FieldError"][] | null;
         };
-        /** ErrorResponse */
+        /**
+         * ErrorResponse
+         * @description The one error shape of the API, for every status code.
+         */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
         };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
+        /** FieldError */
+        FieldError: {
+            /**
+             * Field
+             * @description Where the problem is, e.g. "body.amount_cents".
+             */
+            field: string;
+            /** Message */
+            message: string;
+        };
+        /** HealthOut */
+        HealthOut: {
+            /** Status */
+            status: string;
+            /** Database */
+            database?: string | null;
         };
         /**
          * MovementCreate
@@ -217,7 +249,7 @@ export interface components {
         MovementCreate: {
             /**
              * Amount Cents
-             * @description Amount in cents (e.g. 1050 = 10.50).
+             * @description Amount in cents (e.g. 1050 = 10.50 USD).
              */
             amount_cents: number;
             /** Description */
@@ -275,7 +307,7 @@ export interface components {
             to_account_id: string;
             /**
              * Amount Cents
-             * @description Amount in cents (e.g. 1050 = 10.50).
+             * @description Amount in cents (e.g. 1050 = 10.50 USD).
              */
             amount_cents: number;
             /** Description */
@@ -295,19 +327,6 @@ export interface components {
             /** Amount Cents */
             amount_cents: number;
             transaction: components["schemas"]["TransactionOut"];
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -333,9 +352,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["HealthOut"];
                 };
             };
         };
@@ -355,9 +372,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    list_accounts_accounts_get: {
+        parameters: {
+            query: {
+                /** @description Repeat the parameter: ?ids=<uuid>&ids=<uuid>. Unknown ids are skipped. */
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"][];
+                };
+            };
+            /** @description Error codes: validation_error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -387,12 +434,14 @@ export interface operations {
                     "application/json": components["schemas"]["AccountOut"];
                 };
             };
-            /** @description Validation error or Idempotency-Key reused */
+            /** @description Error codes: validation_error, invalid_owner_name, idempotency_key_reused */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -416,7 +465,7 @@ export interface operations {
                     "application/json": components["schemas"]["AccountOut"];
                 };
             };
-            /** @description Account not found */
+            /** @description Error codes: account_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -425,13 +474,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Error codes: validation_error */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -463,7 +512,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionOut"];
                 };
             };
-            /** @description Account not found */
+            /** @description Error codes: account_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -472,12 +521,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation error or Idempotency-Key reused */
+            /** @description Error codes: validation_error, invalid_amount, idempotency_key_reused */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -508,7 +559,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionOut"];
                 };
             };
-            /** @description Account not found */
+            /** @description Error codes: account_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -517,7 +568,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Insufficient funds */
+            /** @description Error codes: insufficient_funds */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -526,12 +577,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation error or Idempotency-Key reused */
+            /** @description Error codes: validation_error, invalid_amount, idempotency_key_reused */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -559,7 +612,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionPage"];
                 };
             };
-            /** @description Account not found */
+            /** @description Error codes: account_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -568,13 +621,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Error codes: validation_error */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -604,7 +657,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransferOut"];
                 };
             };
-            /** @description Source or destination not found */
+            /** @description Error codes: account_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -613,7 +666,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Insufficient funds */
+            /** @description Error codes: insufficient_funds */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -622,12 +675,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation error, same account, or Idempotency-Key reused */
+            /** @description Error codes: validation_error, same_account_transfer, invalid_amount, idempotency_key_reused */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };

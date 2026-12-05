@@ -33,9 +33,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-      - name: API types match the OpenAPI schema
+      # Types and contract constants (limits, error codes) both come from openapi.json.
+      - name: API types and contract match the OpenAPI schema
         run: |
           pnpm gen:api
-          git diff --exit-code -- app/types/api.ts
+          git diff --exit-code -- app/types/
 
       - run: pnpm build
