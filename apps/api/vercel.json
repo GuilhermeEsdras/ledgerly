@@ -5,5 +5,6 @@
     "deploymentEnabled": {
       "main": false
     }
-  }
+  },
+  "crons": [{ "path": "/ledgerly/api/maintenance/purge", "schedule": "0 7 * * *" }]
 }

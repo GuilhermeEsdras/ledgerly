@@ -42,7 +42,7 @@ export const es: Messages = {
     },
     accountsTitle: 'Tus cuentas',
     accountsHint:
-      'Guardadas en este navegador. Aún no hay inicio de sesión: quien tenga el enlace de una cuenta puede usarla, así que usa solo dinero de demostración.',
+      'Guardadas en este navegador. Aún no hay inicio de sesión: quien tenga el enlace de una cuenta puede usarla, así que usa solo dinero de demostración. Las cuentas de demostración se borran 48 horas después de abrirse.',
     demo: 'Probar con dos cuentas de ejemplo',
     creating: 'Creando…',
     newAccount: 'Abrir una cuenta nueva',
@@ -180,5 +180,6 @@ export const es: Messages = {
     invalid_amount: 'Usa un monto positivo dentro del límite por operación.',
     invalid_owner_name: 'El nombre del titular debe tener entre 1 y {max} caracteres.',
     idempotency_key_reused: 'Esta clave de idempotencia ya se usó en otra solicitud.',
+    write_limit_reached: 'La demo alcanzó el límite de operaciones de esta hora. Inténtalo más tarde.',
   },
 }

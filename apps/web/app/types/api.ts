@@ -206,7 +206,7 @@ export interface components {
          *     codes and its translations are checked against them.
          * @enum {string}
          */
-        ErrorCode: "validation_error" | "account_not_found" | "insufficient_funds" | "same_account_transfer" | "invalid_amount" | "invalid_owner_name" | "idempotency_key_reused";
+        ErrorCode: "validation_error" | "account_not_found" | "insufficient_funds" | "same_account_transfer" | "invalid_amount" | "invalid_owner_name" | "idempotency_key_reused" | "write_limit_reached";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -443,6 +443,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Error codes: write_limit_reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_account_accounts__account_id__get: {
@@ -530,6 +539,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Error codes: write_limit_reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     withdraw_accounts__account_id__withdrawals_post: {
@@ -579,6 +597,15 @@ export interface operations {
             };
             /** @description Error codes: validation_error, invalid_amount, idempotency_key_reused */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error codes: write_limit_reached */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -677,6 +704,15 @@ export interface operations {
             };
             /** @description Error codes: validation_error, same_account_transfer, invalid_amount, idempotency_key_reused */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error codes: write_limit_reached */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

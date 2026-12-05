@@ -61,7 +61,7 @@ apps/api/app/
 │  ├─ deps.py              sesión, unit of work, dependencia IdempotentWrite
 │  ├─ errors.py            HTTP_STATUS: el único mapa de ErrorCode a status
 │  ├─ schemas.py           cuerpos Pydantic, límites tomados del dominio
-│  └─ routers/             accounts, transfers, health
+│  └─ routers/             accounts, transfers, health, maintenance
 ├─ settings.py             Settings (pydantic-settings), leído una vez
 └─ main.py                 el único módulo que lee el entorno
 ```

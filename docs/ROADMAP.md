@@ -61,11 +61,15 @@
 - [x] `/ledgerly/docs`: the engineering docs inside the app, in three languages
 - [x] Architecture, decisions and engineering principles in `docs/en`, `docs/pt-BR`, `docs/es`
 
+### 0.3: guard rails for the public demo
+
+- [x] Firewall rate limit per IP, global write cap per hour (`429 write_limit_reached`)
+- [x] Daily purge of demo data older than 48 hours, idempotency keys included (DECISIONS #13)
+
 ## Later
 
 - [ ] Sign-up/sign-in with JWT, one demo account per visitor
-- [ ] Rate limiting on write endpoints
-- [ ] Clean up stored idempotency keys after 24 hours
+- [ ] Per-user write limits, once there is sign-in (today: per IP at the firewall, global cap)
 - [ ] Component tests and end-to-end tests with Playwright
 - [ ] Transactional outbox and a queue for notifications (see
       [Engineering principles](en/ENGINEERING-PRINCIPLES.md#from-a-demo-to-millions))

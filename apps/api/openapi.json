@@ -3,7 +3,7 @@
   "info": {
     "title": "Ledgerly API",
     "description": "Accounts, deposits, withdrawals and transfers. Amounts are integer cents (USD). Every error has the shape {\"error\": {\"code\", \"message\"}}.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/health": {
@@ -103,6 +103,16 @@
           },
           "422": {
             "description": "Error codes: validation_error, invalid_owner_name, idempotency_key_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error codes: write_limit_reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -298,6 +308,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Error codes: write_limit_reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -384,6 +404,16 @@
           },
           "422": {
             "description": "Error codes: validation_error, invalid_amount, idempotency_key_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error codes: write_limit_reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -559,6 +589,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Error codes: write_limit_reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -640,7 +680,8 @@
           "same_account_transfer",
           "invalid_amount",
           "invalid_owner_name",
-          "idempotency_key_reused"
+          "idempotency_key_reused",
+          "write_limit_reached"
         ],
         "title": "ErrorCode",
         "description": "Every stable code a client may receive in {\"error\": {\"code\": ...}}.\n\nThe OpenAPI schema exposes this enum, so the front end's generated types list the same\ncodes and its translations are checked against them."

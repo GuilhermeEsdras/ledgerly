@@ -2,13 +2,14 @@
 
 import uuid
 from collections.abc import Sequence
+from datetime import datetime
 
 from psycopg.errors import UniqueViolation
-from sqlalchemy import select
+from sqlalchemy import CursorResult, Delete, delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.application.ports import KeyAlreadyStored, StoredResponse
+from app.application.ports import KeyAlreadyStored, PurgeReport, StoredResponse
 from app.domain.account import Account
 from app.domain.errors import AccountNotFound
 from app.domain.transaction import Transaction
@@ -105,6 +106,54 @@ class SqlAlchemyIdempotencyStore:
             if _violates(error, IDEMPOTENCY_KEY_CONSTRAINT):
                 raise KeyAlreadyStored(key) from error
             raise
+
+
+# Accounts opened before the cutoff, plus every account linked to one of them by a transfer,
+# transitively. Each transfer writes a line on both sides, so following counterparty_account_id
+# from the doomed side reaches the other account. UNION (not UNION ALL) stops on cycles.
+_DOOMED_ACCOUNTS = text(
+    """
+    WITH RECURSIVE doomed(id) AS (
+        SELECT id FROM accounts WHERE created_at < :cutoff
+      UNION
+        SELECT t.counterparty_account_id
+        FROM transactions t JOIN doomed d ON t.account_id = d.id
+        WHERE t.counterparty_account_id IS NOT NULL
+    )
+    SELECT id FROM doomed
+    """
+)
+
+
+class SqlAlchemyDemoData:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def count_writes_since(self, since: datetime) -> int:
+        accounts = (
+            select(func.count()).select_from(AccountRow).where(AccountRow.created_at >= since)
+        )
+        lines = (
+            select(func.count())
+            .select_from(TransactionRow)
+            .where(TransactionRow.created_at >= since)
+        )
+        return self._session.scalar(select(accounts.scalar_subquery() + lines.scalar_subquery()))
+
+    def purge_created_before(self, cutoff: datetime) -> PurgeReport:
+        ids = list(self._session.scalars(_DOOMED_ACCOUNTS, {"cutoff": cutoff}))
+        transactions = accounts = 0
+        if ids:
+            # Lines first: they reference accounts on both sides of a transfer.
+            lines = delete(TransactionRow).where(TransactionRow.account_id.in_(ids))
+            transactions = self._delete(lines)
+            accounts = self._delete(delete(AccountRow).where(AccountRow.id.in_(ids)))
+        keys = self._delete(delete(IdempotencyKeyRow).where(IdempotencyKeyRow.created_at < cutoff))
+        return PurgeReport(accounts=accounts, transactions=transactions, idempotency_keys=keys)
+
+    def _delete(self, statement: Delete) -> int:
+        result: CursorResult = self._session.execute(statement)  # type: ignore[assignment]
+        return result.rowcount
 
 
 def _violates(error: IntegrityError, constraint: str) -> bool:

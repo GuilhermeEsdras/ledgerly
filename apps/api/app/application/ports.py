@@ -10,6 +10,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Protocol
 
 from app.domain.account import Account
@@ -72,6 +73,29 @@ class IdempotencyStore(Protocol):
         ...
 
 
+@dataclass(frozen=True, slots=True)
+class PurgeReport:
+    """How many rows a purge of expired demo data deleted, per table."""
+
+    accounts: int
+    transactions: int
+    idempotency_keys: int
+
+
+class DemoData(Protocol):
+    """The public demo's guard rails: how much was written, and removing what expired."""
+
+    def count_writes_since(self, since: datetime) -> int:
+        """Accounts opened plus statement lines written at or after `since`."""
+        ...
+
+    def purge_created_before(self, cutoff: datetime) -> PurgeReport:
+        """Delete accounts opened before `cutoff`, every account that moved money with one of
+        them (so no statement is left with half a transfer), their lines, and idempotency keys
+        stored before `cutoff`."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One database transaction and the repositories that work inside it.
 
@@ -81,6 +105,7 @@ class UnitOfWork(Protocol):
     accounts: AccountRepository
     transactions: TransactionRepository
     idempotency: IdempotencyStore
+    demo_data: DemoData
 
     def commit(self) -> None: ...
 

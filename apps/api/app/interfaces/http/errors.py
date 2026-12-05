@@ -22,6 +22,7 @@ HTTP_STATUS: dict[ErrorCode, int] = {
     ErrorCode.INVALID_AMOUNT: 422,
     ErrorCode.INVALID_OWNER_NAME: 422,
     ErrorCode.IDEMPOTENCY_KEY_REUSED: 422,
+    ErrorCode.WRITE_LIMIT_REACHED: 429,
 }
 
 

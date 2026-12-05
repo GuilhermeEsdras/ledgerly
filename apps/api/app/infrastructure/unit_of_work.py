@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.infrastructure.repositories import (
     SqlAlchemyAccountRepository,
+    SqlAlchemyDemoData,
     SqlAlchemyIdempotencyStore,
     SqlAlchemyTransactionRepository,
 )
@@ -18,6 +19,7 @@ class SqlAlchemyUnitOfWork:
         self.accounts = SqlAlchemyAccountRepository(session)
         self.transactions = SqlAlchemyTransactionRepository(session)
         self.idempotency = SqlAlchemyIdempotencyStore(session)
+        self.demo_data = SqlAlchemyDemoData(session)
 
     def commit(self) -> None:
         self._session.commit()

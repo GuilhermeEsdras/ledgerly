@@ -28,7 +28,8 @@ de datos.
 
 > [!NOTE]
 > Proyecto de portafolio, solo con dinero de demostración. Todavía no hay inicio de sesión: el
-> enlace de una cuenta es su llave.
+> enlace de una cuenta es su llave. Las cuentas de demostración se borran a las 48 horas, y la API
+> limita las escrituras para proteger los planes gratuitos.
 
 ## ✨ Qué puedes probar
 

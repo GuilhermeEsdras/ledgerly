@@ -53,13 +53,18 @@ def run_idempotent(
     payload: dict[str, Any],
     status_code: int,
     operation: Callable[[], dict[str, Any]],
+    before_write: Callable[[], None] | None = None,
 ) -> IdempotentResult:
+    """`before_write` runs only for a new write, never for a replay: a retry of a write that
+    already happened must get its answer even when the demo is at its write limit."""
     fingerprint = request_hash(endpoint, payload)
 
     if key is not None and (stored := uow.idempotency.get(key)) is not None:
         return _replay(stored, fingerprint)
 
     try:
+        if before_write is not None:
+            before_write()
         body = operation()
         if key is not None:
             uow.idempotency.save(key, StoredResponse(endpoint, fingerprint, status_code, body))

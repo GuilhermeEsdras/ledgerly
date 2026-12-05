@@ -1,6 +1,7 @@
 """FastAPI dependencies: how a request gets its session, unit of work and idempotency runner."""
 
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, Header, Request
@@ -8,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.application.demo_limits import WriteQuota
 from app.application.idempotency import run_idempotent
 from app.application.ports import UnitOfWork
 from app.infrastructure.db.engine import SessionFactory
@@ -59,6 +61,7 @@ class IdempotentWrite:
         self.uow = uow
 
     def __call__(self, payload: BaseModel, operation: Callable[[], BaseModel]) -> JSONResponse:
+        quota: WriteQuota = self._request.app.state.write_quota
         result = run_idempotent(
             self.uow,
             key=self._key,
@@ -66,6 +69,7 @@ class IdempotentWrite:
             payload=payload.model_dump(mode="json"),
             status_code=self._request.scope["route"].status_code or 200,
             operation=lambda: operation().model_dump(mode="json"),
+            before_write=lambda: quota.ensure_room(self.uow, datetime.now(UTC)),
         )
         headers = {"Idempotent-Replayed": "true"} if result.replayed else None
         return JSONResponse(status_code=result.status_code, content=result.body, headers=headers)

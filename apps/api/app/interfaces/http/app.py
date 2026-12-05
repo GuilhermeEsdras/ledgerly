@@ -3,12 +3,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.application.demo_limits import WriteQuota
 from app.infrastructure.db.engine import SessionFactory, build_engine, build_session_factory
 from app.interfaces.http.errors import register_error_handlers
-from app.interfaces.http.routers import accounts, health, transfers
+from app.interfaces.http.routers import accounts, health, maintenance, transfers
 from app.settings import Settings
 
-API_VERSION = "0.2.0"
+API_VERSION = "0.3.0"
 
 
 def build_api(settings: Settings, session_factory: SessionFactory) -> FastAPI:
@@ -22,6 +23,8 @@ def build_api(settings: Settings, session_factory: SessionFactory) -> FastAPI:
         ),
     )
     api.state.session_factory = session_factory
+    api.state.settings = settings
+    api.state.write_quota = WriteQuota(settings.max_writes_per_hour)
 
     if settings.cors_origins:
         api.add_middleware(
@@ -36,6 +39,7 @@ def build_api(settings: Settings, session_factory: SessionFactory) -> FastAPI:
     api.include_router(health.router)
     api.include_router(accounts.router)
     api.include_router(transfers.router)
+    api.include_router(maintenance.router)
     return api
 
 

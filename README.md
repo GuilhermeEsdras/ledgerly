@@ -27,6 +27,7 @@ The domain is simple on purpose, so the focus can be on what keeps money-handlin
 
 > [!NOTE]
 > Portfolio project with demo money only. There is no sign-in yet: an account's link is its key.
+> Demo accounts are deleted after 48 hours, and the API limits writes to protect the free tiers.
 
 ## ✨ What you can try
 

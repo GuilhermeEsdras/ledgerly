@@ -31,13 +31,14 @@ router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 NOT_FOUND = ErrorCode.ACCOUNT_NOT_FOUND
 REUSED_KEY = ErrorCode.IDEMPOTENCY_KEY_REUSED
+LIMIT = ErrorCode.WRITE_LIMIT_REACHED
 
 
 @router.post(
     "",
     status_code=201,
     response_model=AccountOut,
-    responses=responses(ErrorCode.INVALID_OWNER_NAME, REUSED_KEY),
+    responses=responses(ErrorCode.INVALID_OWNER_NAME, REUSED_KEY, LIMIT),
 )
 def create_account(body: AccountCreate, write: IdempotentDep) -> JSONResponse:
     """Open an account with a zero balance."""
@@ -68,7 +69,7 @@ def get_account(account_id: uuid.UUID, uow: UnitOfWorkDep) -> AccountOut:
     "/{account_id}/deposits",
     status_code=201,
     response_model=TransactionOut,
-    responses=responses(NOT_FOUND, ErrorCode.INVALID_AMOUNT, REUSED_KEY),
+    responses=responses(NOT_FOUND, ErrorCode.INVALID_AMOUNT, REUSED_KEY, LIMIT),
 )
 def deposit(account_id: uuid.UUID, body: MovementCreate, write: IdempotentDep) -> JSONResponse:
     command = MovementCommand(account_id, body.amount_cents, body.description)
@@ -80,7 +81,7 @@ def deposit(account_id: uuid.UUID, body: MovementCreate, write: IdempotentDep) -
     status_code=201,
     response_model=TransactionOut,
     responses=responses(
-        NOT_FOUND, ErrorCode.INSUFFICIENT_FUNDS, ErrorCode.INVALID_AMOUNT, REUSED_KEY
+        NOT_FOUND, ErrorCode.INSUFFICIENT_FUNDS, ErrorCode.INVALID_AMOUNT, REUSED_KEY, LIMIT
     ),
 )
 def withdraw(account_id: uuid.UUID, body: MovementCreate, write: IdempotentDep) -> JSONResponse:

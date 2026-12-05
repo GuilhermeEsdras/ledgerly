@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from app.application.ports import KeyAlreadyStored, StoredResponse
+from app.application.ports import KeyAlreadyStored, PurgeReport, StoredResponse
 from app.domain.account import Account
 from app.domain.errors import AccountNotFound
 from app.domain.transaction import Transaction
@@ -80,6 +80,20 @@ class FakeIdempotency:
         self.rows[key] = response
 
 
+class FakeDemoData:
+    def __init__(self, accounts: dict[uuid.UUID, Account], transactions: list[Transaction]):
+        self._accounts = accounts
+        self._transactions = transactions
+
+    def count_writes_since(self, since: datetime) -> int:
+        rows = [*self._accounts.values(), *self._transactions]
+        return sum(1 for row in rows if row.created_at is not None and row.created_at >= since)
+
+    def purge_created_before(self, cutoff: datetime) -> PurgeReport:
+        # Following transfers between accounts is SQL (a recursive CTE): tests/integration.
+        raise NotImplementedError
+
+
 class FakeUnitOfWork:
     """State lives in plain dicts; rollback restores the snapshot taken at the last commit."""
 
@@ -90,6 +104,7 @@ class FakeUnitOfWork:
         self.accounts = FakeAccounts(self._accounts)
         self.transactions = FakeTransactions(self._transactions)
         self.idempotency = FakeIdempotency(self._keys)
+        self.demo_data = FakeDemoData(self._accounts, self._transactions)
         self.commits = 0
         self._snapshot = self._take_snapshot()
 

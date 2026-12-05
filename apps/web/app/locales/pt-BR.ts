@@ -42,7 +42,7 @@ export const ptBR: Messages = {
     },
     accountsTitle: 'Suas contas',
     accountsHint:
-      'Guardadas neste navegador. Ainda não há login: quem tem o link de uma conta consegue usá-la, então use só dinheiro de demonstração.',
+      'Guardadas neste navegador. Ainda não há login: quem tem o link de uma conta consegue usá-la, então use só dinheiro de demonstração. As contas de demonstração são apagadas 48 horas depois de abertas.',
     demo: 'Testar com duas contas de exemplo',
     creating: 'Criando…',
     newAccount: 'Abrir uma conta nova',
@@ -180,5 +180,6 @@ export const ptBR: Messages = {
     invalid_amount: 'Use um valor positivo dentro do limite por operação.',
     invalid_owner_name: 'O nome do titular precisa ter entre 1 e {max} caracteres.',
     idempotency_key_reused: 'Esta chave de idempotência já foi usada em outra requisição.',
+    write_limit_reached: 'A demo atingiu o limite de operações desta hora. Tente de novo mais tarde.',
   },
 }

@@ -42,7 +42,7 @@ export const en = {
     },
     accountsTitle: 'Your accounts',
     accountsHint:
-      "Saved in this browser. There's no sign-in yet: anyone with an account's link can use it, so keep it to demo money.",
+      "Saved in this browser. There's no sign-in yet: anyone with an account's link can use it, so keep it to demo money. Demo accounts are deleted 48 hours after they're opened.",
     demo: 'Try with two demo accounts',
     creating: 'Creating…',
     newAccount: 'Open a new account',
@@ -181,5 +181,6 @@ export const en = {
     invalid_amount: 'Use a positive amount within the limit per operation.',
     invalid_owner_name: 'The holder name must have between 1 and {max} characters.',
     idempotency_key_reused: 'This idempotency key was already used for a different request.',
+    write_limit_reached: 'The demo reached its write limit for this hour. Try again later.',
   } satisfies Record<ApiErrorCode, string>,
 }

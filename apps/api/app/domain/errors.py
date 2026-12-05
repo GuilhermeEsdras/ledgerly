@@ -23,6 +23,7 @@ class ErrorCode(StrEnum):
     INVALID_AMOUNT = "invalid_amount"
     INVALID_OWNER_NAME = "invalid_owner_name"
     IDEMPOTENCY_KEY_REUSED = "idempotency_key_reused"
+    WRITE_LIMIT_REACHED = "write_limit_reached"
 
 
 class DomainError(Exception):

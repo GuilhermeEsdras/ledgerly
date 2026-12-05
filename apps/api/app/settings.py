@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     # In production front and API share the same origin, so this stays empty.
     cors_origins: list[str] = []
 
+    # Guard rails for the public demo (app/application/demo_limits.py). The cap counts accounts
+    # opened plus statement lines written in the last hour, across all visitors.
+    max_writes_per_hour: int = 1000
+    demo_retention_hours: int = 48
+    # Vercel Cron sends "Authorization: Bearer $CRON_SECRET". Unset: the purge route answers 404.
+    cron_secret: str | None = None
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

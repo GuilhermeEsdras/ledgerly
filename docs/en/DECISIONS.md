@@ -163,3 +163,24 @@ comments point here by number (for example `docs/en/DECISIONS.md #2`), so number
   stays. Tilt is off for coarse pointers. Animations use `transform` and `opacity` only, with the
   same curves and durations as the Esdras Tech identity.
 - **Trade-off:** people with reduced motion see a calmer page. That is the point.
+
+## 13. Guard rails for a public demo without sign-in
+
+**Status:** done (0.3)
+
+- **Context:** anyone can write to the live demo. The database is on Neon's free plan (100
+  compute hours a month, 1 GB) and the API on Vercel Hobby (1 million function calls a month,
+  shared with other sites). Abuse can't cost money, but it can take the demo, or the whole
+  Vercel account, offline.
+- **Decision:** three layers. A Vercel Firewall rule limits `/ledgerly/api` to 60 requests a
+  minute per IP before any function runs. The API refuses new writes with `429
+  write_limit_reached` after `MAX_WRITES_PER_HOUR` (default 1000) accounts and statement lines
+  in the last hour, across all visitors; replays of an Idempotency-Key are still answered. A
+  Vercel Cron calls `/maintenance/purge` once a day, which deletes accounts older than
+  `DEMO_RETENTION_HOURS` (48), every account that moved money with one of them (so no statement
+  keeps half a transfer) and old idempotency keys. The route needs `CRON_SECRET` and is not in
+  the OpenAPI schema.
+- **Trade-off:** the cap is global, so one abuser can pause writes for everyone for up to an
+  hour; the per-IP rule makes that harder. Count and write aren't atomic, so the cap can be
+  passed by a few rows. Data lives for at most 48 hours, as the home page says. Sign-in
+  (roadmap) is what would replace the global cap with a per-user one.

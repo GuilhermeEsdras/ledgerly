@@ -163,3 +163,24 @@ os números nunca mudam.
   tilt desliga em ponteiros imprecisos (toque). As animações usam só `transform` e `opacity`, com
   as mesmas curvas e durações da identidade Esdras Tech.
 - **Troca:** quem prefere movimento reduzido vê uma página mais calma. É esse o objetivo.
+
+## 13. Proteções para uma demo pública sem login
+
+**Status:** feito (0.3)
+
+- **Contexto:** qualquer pessoa consegue gravar na demo no ar. O banco está no plano gratuito do
+  Neon (100 horas de computação por mês, 1 GB) e a API no Vercel Hobby (1 milhão de chamadas de
+  função por mês, divididas com outros sites). Um abuso não gera cobrança, mas pode tirar do ar a
+  demo ou a conta inteira da Vercel.
+- **Decisão:** três camadas. Uma regra do Firewall da Vercel limita `/ledgerly/api` a 60
+  requisições por minuto por IP antes de qualquer função rodar. A API recusa novas escritas com
+  `429 write_limit_reached` depois de `MAX_WRITES_PER_HOUR` (padrão 1000) contas e lançamentos na
+  última hora, somando todos os visitantes; o reenvio de uma Idempotency-Key continua respondido.
+  Um Vercel Cron chama `/maintenance/purge` uma vez por dia e apaga as contas com mais de
+  `DEMO_RETENTION_HOURS` (48), toda conta que trocou dinheiro com uma delas (para nenhum extrato
+  ficar com meia transferência) e as chaves de idempotência antigas. A rota exige `CRON_SECRET` e
+  não aparece no schema OpenAPI.
+- **Troca:** o teto é global, então um abusador pode pausar as escritas de todos por até uma
+  hora; a regra por IP dificulta isso. Contar e gravar não é atômico, então o teto pode passar
+  por algumas linhas. Os dados vivem no máximo 48 horas, como a página inicial avisa. O login
+  (roadmap) é o que trocaria o teto global por um teto por usuário.

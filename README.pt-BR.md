@@ -27,6 +27,7 @@ idempotente** e uma API em **Clean Architecture**, cujas regras rodam sem framew
 
 > [!NOTE]
 > Projeto de portfólio, só com dinheiro de demonstração. Ainda não há login: o link de uma conta é a chave dela.
+> As contas de demonstração são apagadas depois de 48 horas, e a API limita as escritas para proteger os planos gratuitos.
 
 ## ✨ O que dá para testar
 

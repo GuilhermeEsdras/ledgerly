@@ -170,3 +170,24 @@ cede a cambio. Los comentarios del código apuntan aquí por número (por ejempl
   estático se queda. El tilt se apaga con punteros imprecisos (táctiles). Las animaciones usan solo
   `transform` y `opacity`, con las mismas curvas y duraciones de la identidad de Esdras Tech.
 - **A cambio:** quien prefiere movimiento reducido ve una página más tranquila. Ese es el objetivo.
+
+## 13. Protecciones para una demo pública sin inicio de sesión
+
+**Estado:** hecho (0.3)
+
+- **Contexto:** cualquiera puede escribir en la demo publicada. La base está en el plan gratuito
+  de Neon (100 horas de cómputo al mes, 1 GB) y la API en Vercel Hobby (1 millón de llamadas a
+  funciones al mes, compartidas con otros sitios). Un abuso no genera cobros, pero puede dejar
+  fuera de línea la demo o toda la cuenta de Vercel.
+- **Decisión:** tres capas. Una regla del Firewall de Vercel limita `/ledgerly/api` a 60
+  peticiones por minuto por IP antes de que corra ninguna función. La API rechaza escrituras
+  nuevas con `429 write_limit_reached` después de `MAX_WRITES_PER_HOUR` (1000 por defecto) cuentas
+  y movimientos en la última hora, sumando a todos los visitantes; el reenvío de una
+  Idempotency-Key sigue respondiéndose. Un Vercel Cron llama a `/maintenance/purge` una vez al día
+  y borra las cuentas con más de `DEMO_RETENTION_HOURS` (48), toda cuenta que movió dinero con una
+  de ellas (para que ningún extracto quede con media transferencia) y las claves de idempotencia
+  antiguas. La ruta exige `CRON_SECRET` y no aparece en el esquema OpenAPI.
+- **A cambio:** el tope es global, así que un abusador puede pausar las escrituras de todos por
+  hasta una hora; la regla por IP lo dificulta. Contar y escribir no es atómico, así que el tope
+  puede pasarse por unas filas. Los datos viven como máximo 48 horas, como avisa la página de
+  inicio. El inicio de sesión (roadmap) es lo que cambiaría el tope global por uno por usuario.

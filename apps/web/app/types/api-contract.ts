@@ -16,4 +16,5 @@ export const API_ERROR_CODES = [
   'invalid_amount',
   'invalid_owner_name',
   'idempotency_key_reused',
+  'write_limit_reached',
 ] as const

@@ -20,6 +20,7 @@ router = APIRouter(prefix="/transfers", tags=["transfers"])
         ErrorCode.SAME_ACCOUNT_TRANSFER,
         ErrorCode.INVALID_AMOUNT,
         ErrorCode.IDEMPOTENCY_KEY_REUSED,
+        ErrorCode.WRITE_LIMIT_REACHED,
     ),
 )
 def create_transfer(body: TransferCreate, write: IdempotentDep) -> JSONResponse:

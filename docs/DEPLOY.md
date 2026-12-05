@@ -28,6 +28,13 @@ PostgreSQL, GitHub Actions for CI.
    |---|---|
    | `DATABASE_URL` | Neon pooled connection string (type "sensitive") |
    | `ENVIRONMENT` | `production` |
+   | `CRON_SECRET` | a long random string (type "sensitive"); Vercel Cron sends it as `Authorization: Bearer ...` |
+   | `MAX_WRITES_PER_HOUR` | optional, default `1000` (DECISIONS #13) |
+   | `DEMO_RETENTION_HOURS` | optional, default `48` |
+
+   `vercel.json` schedules `GET /ledgerly/api/maintenance/purge` daily at 07:00 UTC (Hobby
+   allows one run a day, at some point within that hour). Without `CRON_SECRET` the route
+   answers 404 and nothing is purged.
 
 3. Deploy, then check `https://ledgerlyapi.vercel.app/ledgerly/api/health/db`.
 
@@ -64,6 +71,14 @@ Set them in the lab project and redeploy it. Without them, `/ledgerly` answers 4
 also be listed in the lab's `turbo.json` task (`env`), or Turborepo hides them from the build.
 The old address `lab.esdras.tech/wallet` redirects to `/ledgerly`.
 
+## Firewall (abuse protection)
+
+In the Vercel dashboard of every project that serves `/ledgerly/api` to browsers
+(`esdrastech-lab` and `ledgerly`): **Firewall → Configure → New Rule**, "If Request Path starts
+with `/ledgerly/api`", then **Rate Limit**, fixed window, 60 seconds, 60 requests, key IP, action
+429. Blocked requests never start a function, so they don't count toward the Hobby plan's
+function calls.
+
 ## Project settings (both projects)
 
 - **Deployment Protection:** Vercel Authentication on previews only. Production URLs must stay
@@ -86,4 +101,6 @@ counts toward the budget.
 - [ ] `https://lab.esdras.tech/ledgerly/docs` shows the engineering docs
 - [ ] `https://lab.esdras.tech/ledgerly/api/docs` opens Swagger UI
 - [ ] `https://lab.esdras.tech/ledgerly/api/health/db` returns `"database": "reachable"`
+- [ ] `.../ledgerly/api/maintenance/purge` without the secret returns 404
+- [ ] Cron Jobs tab of `ledgerlyapi` lists the daily purge
 - [ ] No `.env` file in the repository; secrets only in Vercel
