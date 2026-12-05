@@ -15,6 +15,7 @@ const { t, locale, setLocale } = useI18n()
     <div class="right">
       <nav class="nav" :aria-label="t('nav.main')">
         <NuxtLink to="/" class="nav-link">{{ t('nav.accounts') }}</NuxtLink>
+        <NuxtLink to="/docs" class="nav-link">{{ t('nav.docs') }}</NuxtLink>
         <a :href="docsUrl" class="nav-link" target="_blank" rel="noopener">{{ t('nav.apiDocs') }}</a>
         <a
           href="https://github.com/GuilhermeEsdras/ledgerly"
@@ -96,8 +97,8 @@ const { t, locale, setLocale } = useI18n()
   font: 600 12px var(--mono);
   cursor: pointer;
   transition:
-    color 0.2s,
-    background 0.2s;
+    color var(--duration-ui),
+    background var(--duration-ui);
 }
 
 .lang-option[aria-pressed='true'] {
@@ -119,8 +120,8 @@ const { t, locale, setLocale } = useI18n()
   font-size: 14px;
   text-decoration: none;
   transition:
-    color 0.2s,
-    background 0.2s;
+    color var(--duration-ui),
+    background var(--duration-ui);
 }
 
 .nav-link:hover,

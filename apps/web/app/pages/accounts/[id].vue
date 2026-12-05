@@ -1,148 +1,28 @@
 <script setup lang="ts">
-import type { CompletedAction } from '~/components/ActionPanel.vue'
-import { type Account, ApiError } from '~/composables/useLedgerlyApi'
-import type { Transaction } from '~/utils/statement'
+import type { CompletedAction } from '~/features/accounts/types'
+import { useAccountDetail } from '~/features/accounts/useAccountDetail'
+import { useMyAccounts } from '~/features/accounts/useMyAccounts'
+import { useSafetyDemos } from '~/features/demo/useSafetyDemos'
 
 const route = useRoute()
 const router = useRouter()
-const api = useLedgerlyApi()
 const { show } = useToasts()
-const { load, remember, forget } = useMyAccounts()
-const log = useRequestLog()
-const { t, money } = useI18n()
+const { t } = useI18n()
+const { load: loadSaved, forget } = useMyAccounts()
+const { entries: log } = useRequestLog()
 
 const accountId = computed(() => String(route.params.id))
-const account = ref<Account | null>(null)
-const transactions = ref<Transaction[]>([])
-const nextCursor = ref<number | null>(null)
-// 404 is an unknown account; 422 means the id in the link isn't a valid UUID.
-function isMissingAccount(error: unknown) {
-  return error instanceof ApiError && (error.status === 404 || error.status === 422)
-}
-
-const status = ref<'loading' | 'ready' | 'not-found' | 'error'>('loading')
-const loadingMore = ref(false)
-const demoBusy = ref(false)
-const lastWrite = ref<CompletedAction | null>(null)
+const { account, transactions, nextCursor, status, loadingMore, load, refresh, loadMore } =
+  useAccountDetail(accountId)
+const demos = useSafetyDemos({ accountId, account, refresh })
 
 useHead(() => ({
   title: `${account.value?.owner_name ?? t('account.pageTitle')} · Ledgerly`,
 }))
 
-async function loadAccount() {
-  status.value = 'loading'
-  try {
-    const [{ data: found }, { data: page }] = await Promise.all([
-      api.getAccount(accountId.value),
-      api.listTransactions(accountId.value),
-    ])
-    account.value = found
-    transactions.value = page.items
-    nextCursor.value = page.next_cursor ?? null
-    remember(found)
-    status.value = 'ready'
-  } catch (error) {
-    status.value = isMissingAccount(error) ? 'not-found' : 'error'
-  }
-}
-
-/** Refresh the balance and add only the transactions that are new since the last load. */
-async function refresh() {
-  const [{ data: found }, { data: page }] = await Promise.all([
-    api.getAccount(accountId.value),
-    api.listTransactions(accountId.value),
-  ])
-  account.value = found
-  const newestId = transactions.value[0]?.id ?? 0
-  transactions.value = [...page.items.filter((item) => item.id > newestId), ...transactions.value]
-}
-
-async function loadMore() {
-  if (nextCursor.value === null || loadingMore.value) return
-  loadingMore.value = true
-  try {
-    const { data } = await api.listTransactions(accountId.value, { before: nextCursor.value })
-    transactions.value = [...transactions.value, ...data.items]
-    nextCursor.value = data.next_cursor ?? null
-  } catch {
-    show({ kind: 'error', title: t('account.olderFailed') })
-  } finally {
-    loadingMore.value = false
-  }
-}
-
 async function onCompleted(action: CompletedAction) {
-  lastWrite.value = action
+  demos.remember(action)
   await refresh()
-}
-
-/** Re-send the last successful write with the same Idempotency-Key. */
-async function replayLastWrite() {
-  const action = lastWrite.value
-  if (!action || demoBusy.value) return
-  demoBusy.value = true
-  const before = account.value?.balance_cents
-  try {
-    const body = { amount_cents: action.amountCents, description: action.description }
-    const key = action.idempotencyKey
-    const result =
-      action.kind === 'deposit'
-        ? await api.deposit(accountId.value, body, key)
-        : action.kind === 'withdrawal'
-          ? await api.withdraw(accountId.value, body, key)
-          : await api.transfer(
-              { ...body, from_account_id: accountId.value, to_account_id: action.toAccountId! },
-              key,
-            )
-    await refresh()
-    const unchanged = account.value?.balance_cents === before
-    show({
-      kind: result.replayed && unchanged ? 'success' : 'info',
-      title: result.replayed ? t('account.replayed') : t('account.ranAgain'),
-      message: result.replayed
-        ? t('account.replayedText', { key: key.slice(0, 8) })
-        : undefined,
-    })
-  } catch (error) {
-    show({
-      kind: 'error',
-      title: t('account.replayFailed'),
-      message: error instanceof ApiError ? error.localizedMessage(t) : undefined,
-    })
-  } finally {
-    demoBusy.value = false
-  }
-}
-
-/** Fire two withdrawals of the whole balance at once. Row locking lets only one through. */
-async function raceWithdrawals() {
-  if (!account.value || demoBusy.value) return
-  const balance = account.value.balance_cents
-  if (balance === 0) {
-    show({
-      kind: 'info',
-      title: t('account.raceNeedsBalance'),
-      message: t('account.raceNeedsBalanceText'),
-    })
-    return
-  }
-  demoBusy.value = true
-  try {
-    const body = { amount_cents: balance, description: t('account.raceDescription') }
-    const results = await Promise.allSettled([
-      api.withdraw(accountId.value, body, crypto.randomUUID()),
-      api.withdraw(accountId.value, body, crypto.randomUUID()),
-    ])
-    const won = results.filter((result) => result.status === 'fulfilled').length
-    await refresh()
-    show({
-      kind: won === 1 ? 'success' : 'error',
-      title: won === 1 ? t('account.raceOneWon') : t('account.raceManyWon', { count: won }),
-      message: won === 1 ? t('account.raceOneWonText', { zero: money(0) }) : undefined,
-    })
-  } finally {
-    demoBusy.value = false
-  }
 }
 
 function forgetAccount() {
@@ -152,22 +32,49 @@ function forgetAccount() {
 }
 
 onMounted(() => {
+  loadSaved()
   load()
-  loadAccount()
 })
 watch(accountId, () => {
-  lastWrite.value = null
-  loadAccount()
+  demos.remember(null)
+  load()
 })
 </script>
 
 <template>
-  <main class="page">
-    <div v-if="status === 'loading'" class="loading" aria-busy="true">
-      <div class="skeleton" style="height: 28px; width: 220px" />
+  <main id="main" class="page">
+    <!-- Same grid as the loaded page, so nothing jumps when the data arrives. -->
+    <div v-if="status === 'loading'" class="loading" aria-busy="true" :aria-label="t('statement.loading')">
+      <div class="account-head">
+        <div class="head-skeleton">
+          <div class="skeleton" style="height: 14px; width: 110px" />
+          <div class="skeleton" style="height: 34px; width: min(260px, 70%)" />
+          <div class="skeleton" style="height: 14px; width: min(320px, 90%)" />
+        </div>
+      </div>
       <div class="layout">
-        <div class="skeleton" style="height: 320px" />
-        <div class="skeleton" style="height: 420px" />
+        <div class="column">
+          <div class="card skeleton-card">
+            <div class="skeleton" style="height: 12px; width: 120px" />
+            <div class="skeleton" style="height: 48px; width: 220px" />
+            <div class="skeleton" style="height: 110px" />
+          </div>
+          <div class="card skeleton-card">
+            <div class="skeleton" style="height: 44px" />
+            <div class="skeleton" style="height: 56px" />
+            <div class="skeleton" style="height: 46px" />
+          </div>
+        </div>
+        <div class="column">
+          <div class="card skeleton-card">
+            <div class="skeleton" style="height: 18px; width: 100px" />
+            <div v-for="n in 5" :key="n" class="skeleton-row">
+              <div class="skeleton" style="width: 38px; height: 38px; border-radius: 12px" />
+              <div class="skeleton" style="height: 14px" />
+              <div class="skeleton" style="height: 14px; width: 64px" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -186,7 +93,7 @@ watch(accountId, () => {
       <h1>{{ t('account.loadFailed') }}</h1>
       <p class="muted">{{ t('account.loadFailedText') }}</p>
       <div class="state-actions">
-        <button type="button" class="btn btn-primary" @click="loadAccount">
+        <button type="button" class="btn btn-primary" @click="load">
           {{ t('account.retry') }}
         </button>
       </div>
@@ -225,10 +132,10 @@ watch(accountId, () => {
           />
           <UnderTheHood
             :entries="log"
-            :can-replay="lastWrite !== null"
-            :busy="demoBusy"
-            @replay="replayLastWrite"
-            @race="raceWithdrawals"
+            :can-replay="demos.lastWrite.value !== null"
+            :busy="demos.busy.value"
+            @replay="demos.replayLastWrite"
+            @race="demos.raceWithdrawals"
           />
         </div>
       </div>
@@ -265,7 +172,7 @@ watch(accountId, () => {
 
 h1 {
   margin: 8px 0 4px;
-  font-size: clamp(28px, 4vw, 36px);
+  font-size: var(--text-2xl);
 }
 
 .id {
@@ -292,7 +199,25 @@ h1 {
 
 .loading {
   display: grid;
-  gap: 20px;
+}
+
+.head-skeleton {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.skeleton-card {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 64px;
+  align-items: center;
+  gap: 14px;
 }
 
 .state {

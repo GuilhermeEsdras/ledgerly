@@ -1,9 +1,23 @@
 import type { MessageKey, Messages } from '../locales/types'
 
-/** Portuguese for any "pt" language tag, English for everything else. */
-export function pickLocale(acceptLanguage: string | undefined): 'en' | 'pt-BR' {
-  const first = acceptLanguage?.split(',')[0]?.trim().toLowerCase() ?? ''
-  return first.startsWith('pt') ? 'pt-BR' : 'en'
+export const LOCALE_CODES = ['en', 'pt-BR', 'es'] as const
+export type Locale = (typeof LOCALE_CODES)[number]
+
+/**
+ * The first supported language in an Accept-Language list (or navigator.languages joined by
+ * commas): Portuguese for any "pt" tag, Spanish for any "es" tag, English otherwise.
+ */
+export function pickLocale(acceptLanguage: string | undefined): Locale {
+  const tags = (acceptLanguage ?? '')
+    .split(',')
+    .map((part) => part.split(';')[0]!.trim().toLowerCase())
+    .filter(Boolean)
+  for (const tag of tags) {
+    if (tag.startsWith('pt')) return 'pt-BR'
+    if (tag.startsWith('es')) return 'es'
+    if (tag.startsWith('en')) return 'en'
+  }
+  return 'en'
 }
 
 /** Look up a dotted key and fill `{name}` placeholders. */

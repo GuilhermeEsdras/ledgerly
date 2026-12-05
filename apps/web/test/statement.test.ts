@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { groupByDay, signedAmount, type Transaction } from '../app/utils/statement'
+import type { Transaction } from '../app/shared/api/types'
+import { groupByDay, signedAmount } from '../app/utils/statement'
 
 function tx(id: number, createdAt: string, type: Transaction['type'] = 'deposit'): Transaction {
   return {

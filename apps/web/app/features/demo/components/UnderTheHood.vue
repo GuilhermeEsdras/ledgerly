@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RequestLogEntry } from '~/composables/useLedgerlyApi'
+import type { RequestLogEntry } from '~/composables/useRequestLog'
 
 defineProps<{ entries: RequestLogEntry[]; canReplay: boolean; busy: boolean }>()
 defineEmits<{ replay: []; race: [] }>()
@@ -114,7 +114,7 @@ function statusClass(entry: RequestLogEntry): string {
   padding: 6px 4px;
   border-bottom: 1px solid var(--hairline);
   font-size: 12px;
-  animation: rise 0.4s var(--ease) both;
+  animation: rise var(--duration-enter) var(--ease-out) both;
 }
 
 .entry:last-child {

@@ -1,98 +1,23 @@
 <script setup lang="ts">
-import { ApiError } from '~/composables/useLedgerlyApi'
+import { useDemoAccounts } from '~/features/demo/useDemoAccounts'
+import { useAccountBalances } from '~/features/accounts/useAccountBalances'
+import { useApiHealth } from '~/features/accounts/useApiHealth'
+import { useMyAccounts } from '~/features/accounts/useMyAccounts'
+import { useOpenAccount } from '~/features/accounts/useOpenAccount'
+import { API_LIMITS } from '~/types/api-contract'
 
-const api = useLedgerlyApi()
-const router = useRouter()
-const { show } = useToasts()
 const { t } = useI18n()
-const { accounts, loaded, load, remember } = useMyAccounts()
-
-type ApiStatus = 'checking' | 'waking' | 'online' | 'offline'
-const apiStatus = ref<ApiStatus>('checking')
+const { status: apiStatus, check: checkApi } = useApiHealth()
+const { accounts, loaded, load } = useMyAccounts()
+const { stateOf } = useAccountBalances(accounts)
+const { creating, open } = useOpenAccount()
+const { seeding, create: createDemoAccounts } = useDemoAccounts()
 const ownerName = ref('')
-const creating = ref(false)
-const seeding = ref(false)
-
-// A serverless function and a database that scales to zero can take a few seconds to answer the
-// first request after a quiet period, so one failed check isn't enough to call the API down.
-const HEALTH_RETRY_DELAYS_MS = [1500, 4000]
-
-async function checkApi() {
-  apiStatus.value = 'checking'
-  for (let attempt = 0; ; attempt++) {
-    try {
-      await api.health()
-      apiStatus.value = 'online'
-      return
-    } catch {
-      const delay = HEALTH_RETRY_DELAYS_MS[attempt]
-      if (delay === undefined) break
-      apiStatus.value = 'waking'
-      await new Promise((resolve) => setTimeout(resolve, delay))
-    }
-  }
-  apiStatus.value = 'offline'
-}
 
 onMounted(() => {
   load()
   checkApi()
 })
-
-function errorMessage(error: unknown): string | undefined {
-  return error instanceof ApiError ? error.localizedMessage(t) : undefined
-}
-
-async function createAccount() {
-  const name = ownerName.value.trim()
-  if (!name || creating.value) return
-  creating.value = true
-  try {
-    const { data } = await api.createAccount(name)
-    remember(data)
-    show({ kind: 'success', title: t('home.opened', { name: data.owner_name }) })
-    await router.push(`/accounts/${data.id}`)
-  } catch (error) {
-    show({ kind: 'error', title: t('home.openFailed'), message: errorMessage(error) })
-  } finally {
-    creating.value = false
-  }
-}
-
-/** Two accounts with some history, so a visitor can try transfers right away. */
-async function createDemoAccounts() {
-  if (seeding.value) return
-  seeding.value = true
-  try {
-    const { data: ada } = await api.createAccount('Ada Lovelace')
-    const { data: grace } = await api.createAccount('Grace Hopper')
-    const salary = t('home.demoSalary')
-    await api.deposit(ada.id, { amount_cents: 250_000, description: salary }, crypto.randomUUID())
-    await api.deposit(grace.id, { amount_cents: 120_000, description: salary }, crypto.randomUUID())
-    await api.withdraw(
-      ada.id,
-      { amount_cents: 4_250, description: t('home.demoGroceries') },
-      crypto.randomUUID(),
-    )
-    await api.transfer(
-      {
-        from_account_id: ada.id,
-        to_account_id: grace.id,
-        amount_cents: 18_000,
-        description: t('home.demoDinner'),
-      },
-      crypto.randomUUID(),
-    )
-    remember(grace)
-    remember(ada)
-    show({ kind: 'success', title: t('home.demoReady'), message: t('home.demoReadyText') })
-    await router.push(`/accounts/${ada.id}`)
-  } catch (error) {
-    show({ kind: 'error', title: t('home.demoFailed'), message: errorMessage(error) })
-  } finally {
-    seeding.value = false
-  }
-}
 
 const features = computed(() => [
   { title: t('home.features.centsTitle'), text: t('home.features.centsText') },
@@ -102,35 +27,47 @@ const features = computed(() => [
 </script>
 
 <template>
-  <main class="page">
+  <main id="main" class="page">
     <section class="hero">
-      <p
-        class="status rise"
-        :class="{ online: apiStatus === 'online', offline: apiStatus === 'offline' }"
-        role="status"
-      >
-        <span class="dot" aria-hidden="true" />
-        {{ t(`status.${apiStatus}`) }}
-        <button v-if="apiStatus === 'offline'" type="button" class="retry" @click="checkApi">
-          {{ t('status.retry') }}
-        </button>
-      </p>
-      <h1 class="rise" style="--i: 1">
-        {{ t('home.titleStart') }}<br >
-        <span class="gradient-text">{{ t('home.titleAccent') }}</span>
-      </h1>
-      <p class="lead rise" style="--i: 2">{{ t('home.lead') }}</p>
-      <ul class="features">
-        <li
-          v-for="(feature, index) in features"
-          :key="feature.title"
-          class="card feature rise"
-          :style="{ '--i': index + 3 }"
+      <div class="hero-copy">
+        <p
+          class="status rise"
+          :class="{ online: apiStatus === 'online', offline: apiStatus === 'offline' }"
+          role="status"
         >
-          <strong>{{ feature.title }}</strong>
-          <span>{{ feature.text }}</span>
-        </li>
-      </ul>
+          <span class="dot" aria-hidden="true" />
+          {{ t(`status.${apiStatus}`) }}
+          <button v-if="apiStatus === 'offline'" type="button" class="retry" @click="checkApi">
+            {{ t('status.retry') }}
+          </button>
+        </p>
+        <h1 class="rise" style="--i: 1">
+          {{ t('home.titleStart') }}<br >
+          <span class="gradient-text">{{ t('home.titleAccent') }}</span>
+        </h1>
+        <p class="lead rise" style="--i: 2">{{ t('home.lead') }}</p>
+        <ul class="features">
+          <li
+            v-for="(feature, index) in features"
+            :key="feature.title"
+            class="card feature rise"
+            :style="{ '--i': index + 3 }"
+          >
+            <strong>{{ feature.title }}</strong>
+            <span>{{ feature.text }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="stack rise" style="--i: 3" aria-labelledby="stack-title">
+        <p class="eyebrow">{{ t('tech.eyebrow') }}</p>
+        <h2 id="stack-title" class="stack-title">{{ t('tech.title') }}</h2>
+        <TechMarquee />
+        <p class="stack-lead">
+          {{ t('tech.lead') }}
+          <NuxtLink to="/docs" class="stack-link">{{ t('tech.cta') }} →</NuxtLink>
+        </p>
+      </aside>
     </section>
 
     <section class="accounts" aria-labelledby="accounts-title">
@@ -145,14 +82,14 @@ const features = computed(() => [
         </button>
       </div>
 
-      <form class="card create" @submit.prevent="createAccount">
+      <form class="card create" @submit.prevent="open(ownerName)">
         <div class="field grow">
           <label class="label" for="owner">{{ t('home.newAccount') }}</label>
           <input
             id="owner"
             v-model="ownerName"
             class="input"
-            maxlength="60"
+            :maxlength="API_LIMITS.ownerNameMaxLength"
             :placeholder="t('home.holderPlaceholder')"
             autocomplete="off"
           >
@@ -163,15 +100,19 @@ const features = computed(() => [
         </button>
       </form>
 
-      <div v-if="loaded && accounts.length" class="grid">
-        <AccountTile
+      <div v-if="!loaded" class="grid" aria-hidden="true">
+        <div v-for="n in 2" :key="n" class="skeleton card-skeleton" />
+      </div>
+      <div v-else-if="accounts.length" class="grid">
+        <AccountCard
           v-for="(account, index) in accounts"
           :key="account.id"
           :account="account"
+          :state="stateOf(account.id)"
           :index="index"
         />
       </div>
-      <p v-else-if="loaded" class="empty muted">{{ t('home.empty') }}</p>
+      <p v-else class="empty muted">{{ t('home.empty') }}</p>
     </section>
   </main>
 </template>
@@ -185,8 +126,11 @@ const features = computed(() => [
 }
 
 .hero {
-  max-width: 820px;
-  padding: 48px 0 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(24px, 5vw, 48px) 0 clamp(40px, 6vw, 64px);
 }
 
 .status {
@@ -196,8 +140,9 @@ const features = computed(() => [
   padding: 6px 12px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
+  background: rgba(7, 8, 13, 0.5);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .dot {
@@ -224,17 +169,13 @@ const features = computed(() => [
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
-}
-
-.retry:hover {
-  border-color: rgba(255, 255, 255, 0.3);
 }
 
 h1 {
   margin: 22px 0 18px;
-  font-size: clamp(40px, 7vw, 72px);
+  font-size: var(--text-display);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.02;
@@ -243,7 +184,7 @@ h1 {
 .lead {
   max-width: 620px;
   color: var(--muted);
-  font-size: clamp(16px, 2vw, 18px);
+  font-size: var(--text-lg);
 }
 
 .features {
@@ -257,13 +198,39 @@ h1 {
 
 .feature {
   display: grid;
+  align-content: start;
   gap: 4px;
   padding: 16px;
 }
 
 .feature span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.stack-title {
+  font-size: var(--text-xl);
+}
+
+.stack-lead {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.stack-link {
+  color: var(--violet-soft);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stack-link:hover {
+  color: var(--text);
 }
 
 .accounts-head {
@@ -277,7 +244,7 @@ h1 {
 
 .accounts-head h2 {
   margin-bottom: 4px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
 }
 
 .accounts-head .hint {
@@ -289,7 +256,7 @@ h1 {
   align-items: flex-end;
   gap: 12px;
   padding: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .grow {
@@ -298,19 +265,30 @@ h1 {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.card-skeleton {
+  aspect-ratio: 1.586;
+  border-radius: 18px;
 }
 
 .empty {
   padding: 24px 0;
 }
 
-@media (max-width: 760px) {
-  .features {
+@media (max-width: 960px) {
+  .hero {
     grid-template-columns: 1fr;
   }
 
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
   .create {
     flex-direction: column;
     align-items: stretch;

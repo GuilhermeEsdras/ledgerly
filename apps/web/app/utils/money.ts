@@ -3,9 +3,6 @@
  * sends floats, and user input is converted with string math, never `parseFloat(x) * 100`.
  */
 
-/** Largest single operation the API accepts (mirrors MAX_AMOUNT_CENTS in the API). */
-export const MAX_AMOUNT_CENTS = 100_000_000
-
 /** Format an amount stored as integer cents. */
 export function formatCents(cents: number, currency = 'USD', locale = 'en-US'): string {
   if (!Number.isInteger(cents)) {

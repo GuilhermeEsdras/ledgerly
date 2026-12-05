@@ -1,7 +1,4 @@
-import type { components } from '~/types/api'
-
-export type Transaction = components['schemas']['TransactionOut']
-export type TransactionType = Transaction['type']
+import type { Transaction, TransactionType } from '../shared/api/types'
 
 const INCOMING: ReadonlySet<TransactionType> = new Set(['deposit', 'transfer_in'])
 

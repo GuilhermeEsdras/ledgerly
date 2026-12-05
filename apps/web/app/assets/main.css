@@ -18,7 +18,28 @@
   --warn: #fbbf24;
   --radius: 20px;
   --radius-sm: 12px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Motion, mirroring the Esdras identity (packages/ui/identity/src/atoms/motion.css):
+     a strong ease-out to enter and leave, ease-in-out to move on screen, linear only for
+     constant motion (the marquee). UI stays under 300 ms; page entrances may take 400-700 ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-press: 150ms;
+  --duration-ui: 250ms;
+  --duration-enter: 400ms;
+  --duration-reveal: 700ms;
+  --stagger: 60ms;
+  /* Kept as an alias so older rules read the same curve. */
+  --ease: var(--ease-out);
+
+  /* Fluid type: each step grows with the viewport between a phone and a wide desktop. */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-display: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
   --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
   color-scheme: dark;
@@ -40,12 +61,14 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Soft light from the top corners over a faint grid that fades out downwards. */
+/* Static sky: soft light from the top corners over a faint grid that fades out downwards. It is
+   the whole background without WebGL or with reduced motion, and the fallback under the animated
+   black hole (components/BlackHoleBackground.vue) until it draws its first frame. */
 body::before {
   content: '';
   position: fixed;
@@ -75,6 +98,7 @@ h3 {
   margin: 0;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 p {
@@ -157,10 +181,10 @@ p {
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.2s var(--ease),
-    border-color 0.2s,
-    background 0.2s,
-    opacity 0.2s;
+    transform var(--duration-press) var(--ease-out),
+    border-color var(--duration-ui),
+    background var(--duration-ui),
+    opacity var(--duration-ui);
 }
 
 .btn:hover {
@@ -225,8 +249,8 @@ p {
   color: var(--text);
   font: inherit;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color var(--duration-ui),
+    box-shadow var(--duration-ui);
 }
 
 .input::placeholder {
@@ -262,31 +286,83 @@ p {
   animation: spin 0.7s linear infinite;
 }
 
+/* Placeholder with the shape of what is loading. The shimmer is a translated highlight
+   (transform only), not a moving background-position, so it never repaints. */
 .skeleton {
+  position: relative;
+  overflow: hidden;
   border-radius: 8px;
-  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-strong) 50%, var(--surface) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  background: var(--surface-strong);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s var(--ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    display: none;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }
 
 /* ── Motion ───────────────────────────────────────────────────────────── */
 
+/* Entrance for content seen once per visit: fade and a short rise, staggered by --i. */
 .rise {
-  animation: rise 0.7s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: rise var(--duration-reveal) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
+/* Page and layout transitions (nuxt.config.ts). Leaving is quicker than entering, so the next
+   screen never waits on the old one. Only opacity and transform: composited, no layout work. */
 .page-enter-active,
-.page-leave-active {
+.layout-enter-active {
   transition:
-    opacity 0.25s var(--ease),
-    transform 0.25s var(--ease);
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
+}
+
+.page-leave-active,
+.layout-leave-active {
+  transition:
+    opacity var(--duration-press) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .page-enter-from,
-.page-leave-to {
+.layout-enter-from {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(8px);
+}
+
+.page-leave-to,
+.layout-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 @keyframes rise {
@@ -304,16 +380,20 @@ p {
 
 @keyframes shimmer {
   to {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
+/* Reduced motion: end states without travel. iteration-count matters: an infinite animation
+   squeezed into 0.01 ms would flicker instead of stopping. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

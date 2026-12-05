@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import { ApiError, newIdempotencyKey } from '~/composables/useLedgerlyApi'
 import type { MessageKey } from '~/locales/types'
-import { MAX_AMOUNT_CENTS, parseAmountToCents } from '~/utils/money'
-
-export type ActionKind = 'deposit' | 'withdrawal' | 'transfer'
-
-export interface CompletedAction {
-  kind: ActionKind
-  idempotencyKey: string
-  amountCents: number
-  description: string | null
-  toAccountId: string | null
-}
+import { newIdempotencyKey } from '~/shared/api/client'
+import { API_LIMITS } from '~/types/api-contract'
+import { parseAmountToCents } from '~/utils/money'
+import type { ActionKind, CompletedAction } from '../types'
+import { useMyAccounts } from '../useMyAccounts'
 
 const props = defineProps<{ accountId: string; balanceCents: number }>()
 const emit = defineEmits<{ completed: [action: CompletedAction] }>()
@@ -19,7 +12,7 @@ const emit = defineEmits<{ completed: [action: CompletedAction] }>()
 const api = useLedgerlyApi()
 const { accounts: myAccounts } = useMyAccounts()
 const { show } = useToasts()
-const { t, money } = useI18n()
+const { t, money, describeError } = useI18n()
 
 const TABS = [
   { kind: 'deposit', label: 'actions.deposit' },
@@ -55,8 +48,8 @@ const toAccountId = computed(() =>
 const amountError = computed(() => {
   if (!amountText.value.trim()) return t('actions.enterAmount')
   if (amountCents.value === null) return t('actions.invalidAmount')
-  if (amountCents.value > MAX_AMOUNT_CENTS) {
-    return t('actions.overLimit', { limit: money(MAX_AMOUNT_CENTS) })
+  if (amountCents.value > API_LIMITS.amountMaxCents) {
+    return t('actions.overLimit', { limit: money(API_LIMITS.amountMaxCents) })
   }
   if (kind.value !== 'deposit' && amountCents.value > props.balanceCents) {
     return t('actions.overBalance', { balance: money(props.balanceCents) })
@@ -126,8 +119,7 @@ async function submit() {
     description.value = ''
     touched.value = false
   } catch (error) {
-    serverError.value =
-      error instanceof ApiError ? error.localizedMessage(t) : t('errors.unexpected_error')
+    serverError.value = describeError(error)
   } finally {
     submitting.value = false
   }
@@ -217,7 +209,7 @@ async function submit() {
           id="description"
           v-model="description"
           class="input"
-          maxlength="140"
+          :maxlength="API_LIMITS.descriptionMaxLength"
           :placeholder="t(kind === 'deposit' ? 'actions.depositPlaceholder' : 'actions.spendPlaceholder')"
         >
       </div>
@@ -260,7 +252,7 @@ async function submit() {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.2s;
+  transition: color var(--duration-ui);
 }
 
 .tab[aria-selected='true'] {
@@ -277,7 +269,7 @@ async function submit() {
   border-radius: 12px;
   background: var(--surface-strong);
   transform: translateX(calc(var(--tab) * 100%));
-  transition: transform 0.35s var(--ease);
+  transition: transform var(--duration-ui) var(--ease-in-out);
 }
 
 .form {

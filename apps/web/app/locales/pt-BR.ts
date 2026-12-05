@@ -13,7 +13,9 @@ export const ptBR: Messages = {
     accounts: 'Contas',
     apiDocs: 'Docs da API',
     source: 'Código',
+    docs: 'Engenharia',
     language: 'Idioma',
+    skip: 'Pular para o conteúdo',
   },
   footer: {
     by: 'Projeto de portfólio de',
@@ -56,6 +58,18 @@ export const ptBR: Messages = {
     demoGroceries: 'Mercado',
     demoDinner: 'Jantar',
     openAccount: 'Abrir a conta de {name}',
+    cardBrand: 'Ledgerly · USD',
+    cardHolder: 'Titular',
+    cardBalance: 'Saldo',
+    cardMissing: 'Conta não encontrada',
+    cardError: 'Saldo indisponível',
+  },
+  tech: {
+    eyebrow: 'Stack',
+    title: 'Feito com as ferramentas em que grandes times confiam.',
+    lead: 'Cada uma tem um papel no código, explicado nos docs de engenharia: por que foi escolhida, onde está e o que seria preciso para escalar.',
+    listLabel: 'Tecnologias usadas no Ledgerly',
+    cta: 'Ler os docs de engenharia',
   },
   account: {
     pageTitle: 'Conta',
@@ -163,6 +177,8 @@ export const ptBR: Messages = {
     account_not_found: 'Conta não encontrada.',
     insufficient_funds: 'Saldo insuficiente para esta operação.',
     same_account_transfer: 'Origem e destino precisam ser contas diferentes.',
+    invalid_amount: 'Use um valor positivo dentro do limite por operação.',
+    invalid_owner_name: 'O nome do titular precisa ter entre 1 e {max} caracteres.',
     idempotency_key_reused: 'Esta chave de idempotência já foi usada em outra requisição.',
   },
 }

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { groupByDay, signedAmount, type Transaction } from '~/utils/statement'
+import type { Transaction } from '~/shared/api/types'
+import { groupByDay, signedAmount } from '~/utils/statement'
+import { useMyAccounts } from '../useMyAccounts'
 
 const props = defineProps<{
   transactions: Transaction[]
@@ -152,7 +154,7 @@ function time(value: string): string {
   padding: 12px 8px;
   margin: 0 -8px;
   border-radius: 14px;
-  transition: background 0.2s;
+  transition: background var(--duration-ui);
 }
 
 .row:hover {
@@ -213,8 +215,8 @@ function time(value: string): string {
 
 .row-enter-active {
   transition:
-    opacity 0.5s var(--ease),
-    transform 0.5s var(--ease),
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out),
     background 1.6s;
 }
 

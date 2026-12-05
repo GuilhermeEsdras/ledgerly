@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Account } from '~/composables/useLedgerlyApi'
+import type { Account, Transaction } from '~/shared/api/types'
 import { buildSparkline } from '~/utils/sparkline'
-import { signedAmount, type Transaction } from '~/utils/statement'
+import { signedAmount } from '~/utils/statement'
 
 const props = defineProps<{ account: Account; transactions: Transaction[] }>()
 const { t, money } = useI18n()
@@ -148,11 +148,11 @@ const totals = computed(() => {
 .line {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: draw 1.1s var(--ease) forwards;
+  animation: draw var(--duration-reveal) var(--ease-out) forwards;
 }
 
 .area {
-  animation: fade 1.1s var(--ease) both;
+  animation: fade var(--duration-reveal) var(--ease-out) both;
 }
 
 .empty {

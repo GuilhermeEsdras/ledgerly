@@ -17,7 +17,9 @@ export default defineNuxtConfig({
   app: {
     // Served at lab.esdras.tech/ledgerly/ behind the lab proxy, so assets live under /ledgerly/_nuxt/.
     baseURL: BASE,
+    // Classes live in assets/main.css (opacity + transform only, identity motion tokens).
     pageTransition: { name: 'page', mode: 'out-in' },
+    layoutTransition: { name: 'layout', mode: 'out-in' },
     head: {
       // Title, description and <html lang> are set per language in app.vue.
       meta: [
@@ -40,6 +42,13 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/main.css'],
+
+  // Shared UI in components/, feature UI next to its logic in features/<name>/components/.
+  // Composables inside features are imported explicitly, so each page shows what it depends on.
+  components: [
+    { path: '~/components' },
+    { path: '~/features', pathPrefix: false, extensions: ['vue'] },
+  ],
 
   runtimeConfig: {
     public: {

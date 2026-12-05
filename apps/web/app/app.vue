@@ -13,32 +13,11 @@ useHead({
 </script>
 
 <template>
-  <div class="shell">
-    <AppHeader />
+  <!-- A thin bar at the top while a route's code and data load; it uses the brand gradient. -->
+  <NuxtLoadingIndicator color="linear-gradient(90deg, #8b5cf6, #38bdf8)" :height="2" />
+  <BlackHoleBackground />
+  <NuxtLayout>
     <NuxtPage />
-    <footer class="footer">
-      <p>
-        {{ t('footer.by') }}
-        <a href="https://dev.esdras.tech" target="_blank" rel="noopener">Guilherme Esdras</a>.
-        {{ t('footer.demo') }}
-      </p>
-    </footer>
-    <ToastStack />
-  </div>
+  </NuxtLayout>
+  <ToastStack />
 </template>
-
-<style scoped>
-.shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.footer {
-  margin-top: auto;
-  padding: 40px 24px;
-  color: var(--faint);
-  font-size: 13px;
-  text-align: center;
-}
-</style>

@@ -1,4 +1,6 @@
-/** English messages. The source of truth for keys: pt-BR must match this shape. */
+import type { ApiErrorCode } from '../shared/api/errors'
+
+/** English messages. The source of truth for keys: pt-BR and es must match this shape. */
 export const en = {
   meta: {
     title: 'Ledgerly',
@@ -11,7 +13,9 @@ export const en = {
     accounts: 'Accounts',
     apiDocs: 'API docs',
     source: 'Source',
+    docs: 'Engineering',
     language: 'Language',
+    skip: 'Skip to content',
   },
   footer: {
     by: 'A portfolio project by',
@@ -54,6 +58,18 @@ export const en = {
     demoGroceries: 'Groceries',
     demoDinner: 'Dinner',
     openAccount: "Open {name}'s account",
+    cardBrand: 'Ledgerly · USD',
+    cardHolder: 'Holder',
+    cardBalance: 'Balance',
+    cardMissing: 'Account not found',
+    cardError: 'Balance unavailable',
+  },
+  tech: {
+    eyebrow: 'Stack',
+    title: 'Built with tools that big teams trust.',
+    lead: 'Each one has a job in the code, explained in the engineering docs: why it was chosen, where it lives and what it would take to scale it.',
+    listLabel: 'Technologies used in Ledgerly',
+    cta: 'Read the engineering docs',
   },
   account: {
     pageTitle: 'Account',
@@ -153,6 +169,8 @@ export const en = {
     copyFailed: 'Could not copy',
     dismiss: 'Dismiss',
   },
+  // One message per error code. `satisfies` makes TypeScript fail when the API adds a code
+  // (types/api.ts is regenerated from its OpenAPI schema) and nobody translated it yet.
   errors: {
     network_error: 'Could not reach the API. Check your connection.',
     validation_error: 'Some fields are not valid. Check the values.',
@@ -160,6 +178,8 @@ export const en = {
     account_not_found: 'Account not found.',
     insufficient_funds: 'Insufficient funds for this operation.',
     same_account_transfer: 'Source and destination must be different accounts.',
+    invalid_amount: 'Use a positive amount within the limit per operation.',
+    invalid_owner_name: 'The holder name must have between 1 and {max} characters.',
     idempotency_key_reused: 'This idempotency key was already used for a different request.',
-  },
+  } satisfies Record<ApiErrorCode, string>,
 }
