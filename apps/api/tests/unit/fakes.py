@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import uuid
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
@@ -31,6 +32,9 @@ class FakeAccounts:
         if account_id not in self.rows:
             raise AccountNotFound()
         return copy.copy(self.rows[account_id])
+
+    def list_by_ids(self, account_ids: Sequence[uuid.UUID]) -> list[Account]:
+        return [copy.copy(self.rows[i]) for i in account_ids if i in self.rows]
 
     def get_for_update(self, account_id: uuid.UUID) -> Account:
         account = self.get(account_id)

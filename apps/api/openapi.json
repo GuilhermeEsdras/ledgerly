@@ -112,6 +112,58 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "List Accounts",
+        "description": "Several accounts at once, in the order asked: one request for a whole list of cards.",
+        "operationId": "list_accounts_accounts_get",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 50,
+              "description": "Repeat the parameter: ?ids=<uuid>&ids=<uuid>. Unknown ids are skipped.",
+              "title": "Ids"
+            },
+            "description": "Repeat the parameter: ?ids=<uuid>&ids=<uuid>. Unknown ids are skipped."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOut"
+                  },
+                  "title": "Response List Accounts Accounts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error codes: validation_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/accounts/{account_id}": {

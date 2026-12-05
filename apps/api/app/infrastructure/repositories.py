@@ -1,6 +1,7 @@
 """SQLAlchemy implementations of the repository ports. They flush, never commit."""
 
 import uuid
+from collections.abc import Sequence
 
 from psycopg.errors import UniqueViolation
 from sqlalchemy import select
@@ -32,6 +33,11 @@ class SqlAlchemyAccountRepository:
         if row is None:
             raise AccountNotFound()
         return mappers.account_from_row(row)
+
+    def list_by_ids(self, account_ids: Sequence[uuid.UUID]) -> list[Account]:
+        rows = self._session.scalars(select(AccountRow).where(AccountRow.id.in_(account_ids)))
+        by_id = {row.id: row for row in rows}
+        return [mappers.account_from_row(by_id[i]) for i in account_ids if i in by_id]
 
     def get_for_update(self, account_id: uuid.UUID) -> Account:
         """SELECT ... FOR UPDATE: the row stays locked until the transaction ends.

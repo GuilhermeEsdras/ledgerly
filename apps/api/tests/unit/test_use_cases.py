@@ -9,6 +9,7 @@ from app.application.ports import StoredResponse
 from app.application.use_cases import (
     Deposit,
     GetAccount,
+    GetAccounts,
     ListStatement,
     MovementCommand,
     OpenAccount,
@@ -50,6 +51,14 @@ def test_open_account_stores_it(uow: FakeUnitOfWork) -> None:
 
     assert GetAccount(uow)(account.id).owner_name == "Ada"
     assert account.created_at is not None
+
+
+def test_get_accounts_keeps_order_skips_unknown_and_duplicates(uow: FakeUnitOfWork) -> None:
+    ada, grace = open_with(uow, "Ada"), open_with(uow, "Grace")
+
+    found = GetAccounts(uow)([grace, uuid.uuid4(), ada, grace])
+
+    assert [account.owner_name for account in found] == ["Grace", "Ada"]
 
 
 def test_deposit_and_withdraw_update_balance_and_statement(uow: FakeUnitOfWork) -> None:

@@ -8,6 +8,7 @@ Dependency Inversion in SOLID: the inner layer owns the interface, the outer lay
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -36,6 +37,10 @@ class AccountRepository(Protocol):
 
     def get(self, account_id: uuid.UUID) -> Account:
         """Read an account. Raises AccountNotFound."""
+        ...
+
+    def list_by_ids(self, account_ids: Sequence[uuid.UUID]) -> list[Account]:
+        """The accounts that exist among these ids, in the order given. Unknown ids are skipped."""
         ...
 
     def get_for_update(self, account_id: uuid.UUID) -> Account:

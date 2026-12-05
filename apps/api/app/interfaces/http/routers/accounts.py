@@ -7,8 +7,10 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 from app.application.use_cases import (
+    MAX_ACCOUNTS_PER_LOOKUP,
     Deposit,
     GetAccount,
+    GetAccounts,
     ListStatement,
     MovementCommand,
     OpenAccount,
@@ -40,6 +42,21 @@ REUSED_KEY = ErrorCode.IDEMPOTENCY_KEY_REUSED
 def create_account(body: AccountCreate, write: IdempotentDep) -> JSONResponse:
     """Open an account with a zero balance."""
     return write(body, lambda: AccountOut.from_domain(OpenAccount(write.uow)(body.owner_name)))
+
+
+@router.get("", responses=responses())
+def list_accounts(
+    uow: UnitOfWorkDep,
+    ids: Annotated[
+        list[uuid.UUID],
+        Query(
+            max_length=MAX_ACCOUNTS_PER_LOOKUP,
+            description="Repeat the parameter: ?ids=<uuid>&ids=<uuid>. Unknown ids are skipped.",
+        ),
+    ],
+) -> list[AccountOut]:
+    """Several accounts at once, in the order asked: one request for a whole list of cards."""
+    return [AccountOut.from_domain(account) for account in GetAccounts(uow)(ids)]
 
 
 @router.get("/{account_id}", responses=responses(NOT_FOUND))
