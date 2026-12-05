@@ -1,7 +1,8 @@
 # Local / self-hosted image. Production on Vercel doesn't use this file.
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+# Pinned like everything else: a floating tag would change the build without a commit.
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
 
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \

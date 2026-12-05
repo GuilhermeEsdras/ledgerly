@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ledgerly API",
-    "description": "Accounts, deposits, withdrawals and transfers. Amounts are integer cents.",
-    "version": "0.1.0"
+    "description": "Accounts, deposits, withdrawals and transfers. Amounts are integer cents (USD). Every error has the shape {\"error\": {\"code\", \"message\"}}.",
+    "version": "0.2.0"
   },
   "paths": {
     "/health": {
@@ -20,11 +20,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Health Health Get"
+                  "$ref": "#/components/schemas/HealthOut"
                 }
               }
             }
@@ -46,11 +42,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Health Db Health Db Get"
+                  "$ref": "#/components/schemas/HealthOut"
                 }
               }
             }
@@ -110,7 +102,14 @@
             }
           },
           "422": {
-            "description": "Validation error or Idempotency-Key reused"
+            "description": "Error codes: validation_error, invalid_owner_name, idempotency_key_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -146,7 +145,7 @@
             }
           },
           "404": {
-            "description": "Account not found",
+            "description": "Error codes: account_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -156,11 +155,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Error codes: validation_error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -229,7 +228,7 @@
             }
           },
           "404": {
-            "description": "Account not found",
+            "description": "Error codes: account_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -239,7 +238,14 @@
             }
           },
           "422": {
-            "description": "Validation error or Idempotency-Key reused"
+            "description": "Error codes: validation_error, invalid_amount, idempotency_key_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -305,7 +311,17 @@
             }
           },
           "404": {
-            "description": "Account not found",
+            "description": "Error codes: account_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error codes: insufficient_funds",
             "content": {
               "application/json": {
                 "schema": {
@@ -315,10 +331,7 @@
             }
           },
           "422": {
-            "description": "Validation error or Idempotency-Key reused"
-          },
-          "409": {
-            "description": "Insufficient funds",
+            "description": "Error codes: validation_error, invalid_amount, idempotency_key_reused",
             "content": {
               "application/json": {
                 "schema": {
@@ -392,7 +405,7 @@
             }
           },
           "404": {
-            "description": "Account not found",
+            "description": "Error codes: account_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -402,11 +415,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Error codes: validation_error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -466,7 +479,7 @@
             }
           },
           "404": {
-            "description": "Source or destination not found",
+            "description": "Error codes: account_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -476,7 +489,7 @@
             }
           },
           "409": {
-            "description": "Insufficient funds",
+            "description": "Error codes: insufficient_funds",
             "content": {
               "application/json": {
                 "schema": {
@@ -486,7 +499,14 @@
             }
           },
           "422": {
-            "description": "Validation error, same account, or Idempotency-Key reused"
+            "description": "Error codes: validation_error, same_account_transfer, invalid_amount, idempotency_key_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -559,15 +579,43 @@
         "title": "AccountSummary",
         "description": "What a sender may see about the destination of a transfer: no balance."
       },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "validation_error",
+          "account_not_found",
+          "insufficient_funds",
+          "same_account_transfer",
+          "invalid_amount",
+          "invalid_owner_name",
+          "idempotency_key_reused"
+        ],
+        "title": "ErrorCode",
+        "description": "Every stable code a client may receive in {\"error\": {\"code\": ...}}.\n\nThe OpenAPI schema exposes this enum, so the front end's generated types list the same\ncodes and its translations are checked against them."
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
-            "type": "string",
-            "title": "Code"
+            "$ref": "#/components/schemas/ErrorCode"
           },
           "message": {
             "type": "string",
             "title": "Message"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields",
+            "description": "Only for validation_error: one entry per invalid field."
           }
         },
         "type": "object",
@@ -587,20 +635,51 @@
         "required": [
           "error"
         ],
-        "title": "ErrorResponse"
+        "title": "ErrorResponse",
+        "description": "The one error shape of the API, for every status code."
       },
-      "HTTPValidationError": {
+      "FieldError": {
         "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "Where the problem is, e.g. \"body.amount_cents\"."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
           }
         },
         "type": "object",
-        "title": "HTTPValidationError"
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthOut"
       },
       "MovementCreate": {
         "properties": {
@@ -609,7 +688,7 @@
             "maximum": 100000000.0,
             "exclusiveMinimum": 0.0,
             "title": "Amount Cents",
-            "description": "Amount in cents (e.g. 1050 = 10.50)."
+            "description": "Amount in cents (e.g. 1050 = 10.50 USD)."
           },
           "description": {
             "anyOf": [
@@ -762,7 +841,7 @@
             "maximum": 100000000.0,
             "exclusiveMinimum": 0.0,
             "title": "Amount Cents",
-            "description": "Amount in cents (e.g. 1050 = 10.50)."
+            "description": "Amount in cents (e.g. 1050 = 10.50 USD)."
           },
           "description": {
             "anyOf": [
@@ -812,46 +891,6 @@
         ],
         "title": "TransferOut",
         "description": "Result of a transfer, as seen by the sender: only the sender's side of it."
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
       }
     }
   }
