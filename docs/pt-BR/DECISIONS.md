@@ -108,9 +108,8 @@ os números nunca mudam.
 - **Contexto:** a interface precisa de inglês, português do Brasil e espanhol, renderizados no
   servidor sem piscar o idioma errado.
 - **Decisão:** catálogos tipados (`app/locales/en.ts`, `pt-BR.ts`, `es.ts`) e um composable
-  `useI18n()` pequeno. O idioma vem de um cookie ou, na primeira visita, do cabeçalho
-  `Accept-Language`, que o servidor também lê. Os valores continuam em dólar americano, escritos do
-  jeito que cada idioma escreve números.
+  `useI18n()` pequeno. A primeira visita abre em inglês. O servidor restaura a escolha salva
+  pelo seletor. Os valores em dólar americano seguem o formato do idioma escolhido.
 - **Troca:** sem regras de plural nem carregamento sob demanda. Em troca: nenhuma dependência, e o
   TypeScript quebra o build quando falta uma chave num catálogo. As mensagens de erro precisam
   cobrir todos os códigos da API (`satisfies Record<ApiErrorCode, string>`), e um teste confere os

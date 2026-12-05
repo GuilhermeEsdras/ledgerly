@@ -108,9 +108,9 @@ comments point here by number (for example `docs/en/DECISIONS.md #2`), so number
 - **Context:** the interface needs English, Brazilian Portuguese and Spanish, rendered on the
   server without a flash of the wrong language.
 - **Decision:** typed message catalogs (`app/locales/en.ts`, `pt-BR.ts`, `es.ts`) and a small
-  `useI18n()` composable. The language comes from a cookie or, on the first visit, from the
-  `Accept-Language` header, which the server can read too. Amounts stay in US dollars, written the
-  way each language writes numbers.
+  `useI18n()` composable. The first visit renders in English. The server restores any language
+  the visitor saved with the header switch. Amounts stay in US dollars and follow the selected
+  language's number format.
 - **Trade-off:** no pluralization rules or lazy loading. In exchange: no dependency, and
   TypeScript fails the build when a catalog misses a key. Error messages must cover every API
   error code (`satisfies Record<ApiErrorCode, string>`), and a unit test checks placeholders.

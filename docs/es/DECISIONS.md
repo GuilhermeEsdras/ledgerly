@@ -111,9 +111,9 @@ cede a cambio. Los comentarios del código apuntan aquí por número (por ejempl
 - **Contexto:** la interfaz necesita inglés, portugués de Brasil y español, renderizados en el
   servidor sin mostrar por un instante el idioma equivocado.
 - **Decisión:** catálogos tipados (`app/locales/en.ts`, `pt-BR.ts`, `es.ts`) y un composable
-  `useI18n()` pequeño. El idioma sale de una cookie o, en la primera visita, de la cabecera
-  `Accept-Language`, que el servidor también lee. Los montos siguen en dólares estadounidenses,
-  escritos como cada idioma escribe los números.
+  `useI18n()` pequeño. La primera visita se muestra en inglés. El servidor recupera la
+  elección guardada con el selector. Los montos en dólares estadounidenses se muestran con
+  el formato numérico del idioma elegido.
 - **A cambio:** sin reglas de plural ni carga diferida. A cambio: ninguna dependencia, y TypeScript
   rompe el build cuando a un catálogo le falta una clave. Los mensajes de error deben cubrir todos
   los códigos de la API (`satisfies Record<ApiErrorCode, string>`), y un test revisa los

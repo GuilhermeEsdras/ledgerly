@@ -3,7 +3,7 @@ import { en } from '../app/locales/en'
 import { es } from '../app/locales/es'
 import { ptBR } from '../app/locales/pt-BR'
 import { ALL_ERROR_CODES } from '../app/shared/api/errors'
-import { pickLocale, translate } from '../app/utils/i18n'
+import { resolveLocale, translate } from '../app/utils/i18n'
 
 /** Every "a.b.c" path to a string in a catalog, with the placeholders it uses. */
 function entries(node: object, prefix = ''): Map<string, string[]> {
@@ -50,18 +50,15 @@ describe('translate', () => {
   })
 })
 
-describe('pickLocale', () => {
-  it('chooses Portuguese for pt tags, Spanish for es tags and English otherwise', () => {
-    expect(pickLocale('pt-BR,pt;q=0.9,en;q=0.8')).toBe('pt-BR')
-    expect(pickLocale('pt-PT')).toBe('pt-BR')
-    expect(pickLocale('es-MX,es;q=0.9')).toBe('es')
-    expect(pickLocale('en-US,en;q=0.9')).toBe('en')
-    expect(pickLocale('fr-FR')).toBe('en')
-    expect(pickLocale(undefined)).toBe('en')
-  })
+describe('resolveLocale', () => {
+  it.each([undefined, null, '', 'pt-PT', 'es-MX', 'fr-FR', { locale: 'pt-BR' }])(
+    'defaults to English without a supported saved language (%j)',
+    (cookie) => {
+      expect(resolveLocale(cookie)).toBe('en')
+    },
+  )
 
-  it('takes the first supported language of the list', () => {
-    expect(pickLocale('fr-FR,es;q=0.8,en;q=0.5')).toBe('es')
-    expect(pickLocale('de,pt-BR;q=0.7')).toBe('pt-BR')
+  it.each(['en', 'pt-BR', 'es'])('restores the visitor’s saved %s choice', (cookie) => {
+    expect(resolveLocale(cookie)).toBe(cookie)
   })
 })
