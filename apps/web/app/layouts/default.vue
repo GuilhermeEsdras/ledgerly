@@ -10,7 +10,7 @@ const { t } = useI18n()
     <footer class="footer">
       <p>
         {{ t('footer.by') }}
-        <a href="https://dev.esdras.tech" target="_blank" rel="noopener">Guilherme Esdras</a>.
+        <a href="https://developer.esdras.tech" target="_blank" rel="noopener">Guilherme Esdras</a>.
         {{ t('footer.demo') }}
       </p>
     </footer>

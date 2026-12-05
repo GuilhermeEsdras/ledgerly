@@ -125,4 +125,4 @@ database that isn't on `localhost`. After changing an API route, schema or limit
 
 ## 📄 License
 
-[MIT](LICENSE) · Made by [Guilherme Esdras](https://dev.esdras.tech)
+[MIT](LICENSE) · Made by [Guilherme Esdras](https://developer.esdras.tech)

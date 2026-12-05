@@ -142,4 +142,4 @@ limite da API, rode `make openapi` para atualizar os tipos e o contrato gerados 
 
 ## 📄 Licença
 
-[MIT](LICENSE) · Feito por [Guilherme Esdras](https://dev.esdras.tech)
+[MIT](LICENSE) · Feito por [Guilherme Esdras](https://developer.esdras.tech)

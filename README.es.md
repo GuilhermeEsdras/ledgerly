@@ -146,4 +146,4 @@ end.
 
 ## 📄 Licencia
 
-[MIT](LICENSE) · Hecho por [Guilherme Esdras](https://dev.esdras.tech)
+[MIT](LICENSE) · Hecho por [Guilherme Esdras](https://developer.esdras.tech)
