@@ -81,6 +81,7 @@ web). An Ignored Build Step still counts as a deployment, so it doesn't save bud
 ## Checklist after deploy
 
 - [ ] `https://lab.esdras.tech/ledgerly/` loads and shows "API online"
+- [ ] `https://lab.esdras.tech/ledgerly/docs` shows the engineering docs
 - [ ] `https://lab.esdras.tech/ledgerly/api/docs` opens Swagger UI
 - [ ] `https://lab.esdras.tech/ledgerly/api/health/db` returns `"database": "reachable"`
 - [ ] No `.env` file in the repository; secrets only in Vercel

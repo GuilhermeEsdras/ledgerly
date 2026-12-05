@@ -29,31 +29,37 @@ All under `/ledgerly/api`. Amounts are integer cents. Write endpoints accept an 
 |---|---|---|---|
 | `GET` | `/health`, `/health/db` | 200 | |
 | `POST` | `/accounts` | 201 | 422 |
+| `GET` | `/accounts?ids=<id>&ids=<id>` (up to 50) | 200 | 422 |
 | `GET` | `/accounts/{id}` | 200 | 404 |
 | `POST` | `/accounts/{id}/deposits` | 201 | 404, 422 |
 | `POST` | `/accounts/{id}/withdrawals` | 201 | 404, 409 `insufficient_funds`, 422 |
 | `POST` | `/transfers` | 201 | 404, 409, 422 `same_account_transfer` |
 | `GET` | `/accounts/{id}/transactions?limit=20&before=<cursor>` | 200 | 404 |
 
-Errors share one shape: `{"error": {"code": "insufficient_funds", "message": "..."}}`.
-Validation errors keep FastAPI's default `422` body. A reused key with a different request
-returns `422 idempotency_key_reused`.
+Every error, validation included, shares one shape:
+`{"error": {"code": "insufficient_funds", "message": "..."}}`. Validation errors use the code
+`validation_error` and add `fields: [{"field": "body.amount_cents", "message": "..."}]`. The codes
+are an enum in the OpenAPI schema (`ErrorCode`). A reused key with a different request returns
+`422 idempotency_key_reused`. `GET /accounts?ids=` leaves unknown ids out instead of failing.
 
 ## Layout
 
+Clean Architecture: each ring imports only from the rings inside it. More in
+[Architecture](../../docs/en/ARCHITECTURE.md).
+
 | Path | Responsibility |
 |---|---|
-| `app/main.py` | Builds the API and mounts it under `API_PREFIX` |
-| `app/core/config.py` | Settings from environment variables |
-| `app/core/errors.py` | Domain errors and their HTTP status/code |
-| `app/db/` | Engine (`NullPool`), session-per-request dependency, ORM base |
-| `app/models/` | SQLAlchemy models |
-| `app/schemas/` | Pydantic request/response models |
-| `app/repositories/` | Database access |
-| `app/services/` | Business rules, transaction boundaries, idempotency |
-| `app/routers/` | HTTP endpoints |
+| `app/domain/` | `Money`, `Account`, `Transaction`, `transfer()`, `ErrorCode` and domain errors. Plain Python |
+| `app/application/ports.py` | Repository, idempotency store and unit-of-work interfaces (`typing.Protocol`) |
+| `app/application/use_cases/` | OpenAccount, GetAccount(s), Deposit, Withdraw, Transfer, ListStatement |
+| `app/application/idempotency.py` | `run_idempotent`: the transaction boundary of every write |
+| `app/infrastructure/` | Engine (`NullPool`), ORM tables, mappers, SQLAlchemy repositories, unit of work |
+| `app/interfaces/http/` | FastAPI app factory, routers, Pydantic schemas, the error → status map, dependencies |
+| `app/settings.py` | Settings from environment variables, injected into `create_app(settings)` |
+| `app/main.py` | The only module that reads the environment: `app = create_app(get_settings())` |
 | `alembic/` | Migrations |
-| `tests/` | pytest |
+| `tests/unit/` | Domain and use cases with in-memory fakes, no database |
+| `tests/integration/` | HTTP and SQL against a real Postgres, including concurrency |
 
 ## Settings
 

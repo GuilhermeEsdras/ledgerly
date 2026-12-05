@@ -23,9 +23,9 @@
 
 ### Correctness
 
-- [x] Row locking with `SELECT ... FOR UPDATE` (see [Decisions #2](DECISIONS.md))
+- [x] Row locking with `SELECT ... FOR UPDATE` (see [Decisions #2](en/DECISIONS.md))
 - [x] Transfers lock both accounts in a fixed order
-- [x] `Idempotency-Key` on write endpoints (see [Decisions #3](DECISIONS.md))
+- [x] `Idempotency-Key` on write endpoints (see [Decisions #3](en/DECISIONS.md))
 - [x] Concurrency tests: simultaneous withdrawals, opposite transfers, simultaneous retries
 
 ### Front end
@@ -45,9 +45,28 @@
 - [x] Live at `lab.esdras.tech/ledgerly` (the old `/wallet` address redirects)
 - [x] The front end also works on its own Vercel address (`LEDGERLY_API_ORIGIN`)
 
+### 0.2: Clean Architecture, contract and polish
+
+- [x] API in four rings: pure domain (`Money`, `Account`, `Transaction`), use cases with ports,
+      SQLAlchemy infrastructure, thin HTTP layer ([Decisions #9](en/DECISIONS.md))
+- [x] Unit tests for the domain and use cases with in-memory fakes, no database
+- [x] One error shape for every status, validation included; error codes as an OpenAPI enum
+- [x] `GET /accounts?ids=` reads up to 50 accounts in one request (no N+1 on the home page)
+- [x] Limits and error codes generated for the front end from the OpenAPI schema
+- [x] Exact versions pinned in Python and JavaScript
+- [x] Web organized per feature (`features/accounts`, `features/demo`, `features/docs`)
+- [x] Bank cards with 3D tilt, a technology marquee, a WebGL black hole background, page
+      transitions and skeletons, all off with reduced motion
+- [x] Spanish, the third language
+- [x] `/ledgerly/docs`: the engineering docs inside the app, in three languages
+- [x] Architecture, decisions and engineering principles in `docs/en`, `docs/pt-BR`, `docs/es`
+
 ## Later
 
 - [ ] Sign-up/sign-in with JWT, one demo account per visitor
 - [ ] Rate limiting on write endpoints
 - [ ] Clean up stored idempotency keys after 24 hours
 - [ ] Component tests and end-to-end tests with Playwright
+- [ ] Transactional outbox and a queue for notifications (see
+      [Engineering principles](en/ENGINEERING-PRINCIPLES.md#from-a-demo-to-millions))
+- [ ] A Spanish banner for `README.es.md` (it uses the English one for now)
