@@ -1,5 +1,5 @@
 /**
- * Money helpers. Amounts are always integer cents (see docs/DECISIONS.md #1): the API never
+ * Money helpers. Amounts are always integer cents (see docs/en/DECISIONS.md #1): the API never
  * sends floats, and user input is converted with string math, never `parseFloat(x) * 100`.
  */
 
