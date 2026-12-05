@@ -54,9 +54,9 @@ pnpm build
 
 English, Brazilian Portuguese and Spanish live in `app/locales/` (`en.ts` sets the keys;
 `pt-BR.ts` and `es.ts` must match, or TypeScript fails; error messages must cover every
-`ApiErrorCode`). `useI18n()` picks the language from the `ledgerly_locale` cookie or
-the `Accept-Language` header, so the server renders the right one; the header switch saves the
-cookie. Use `t('section.key', { name })` for text and `money(cents)` for amounts.
+`ApiErrorCode`). The first visit renders in English. The header switch saves an explicit
+choice in the `ledgerly_locale` cookie, and the server uses that preference on later visits.
+Use `t('section.key', { name })` for text and `money(cents)` for amounts.
 
 ## Typography
 
