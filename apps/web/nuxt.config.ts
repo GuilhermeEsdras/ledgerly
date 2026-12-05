@@ -37,6 +37,8 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${BASE}favicon-32.png` },
         { rel: 'apple-touch-icon', href: `${BASE}apple-touch-icon.png` },
+        { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: `${BASE}fonts/geist-latin.woff2` },
+        { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: `${BASE}fonts/space-grotesk-latin.woff2` },
       ],
     },
   },

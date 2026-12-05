@@ -58,6 +58,15 @@ English, Brazilian Portuguese and Spanish live in `app/locales/` (`en.ts` sets t
 the `Accept-Language` header, so the server renders the right one; the header switch saves the
 cookie. Use `t('section.key', { name })` for text and `money(cents)` for amounts.
 
+## Typography
+
+Ledgerly uses the Esdras Tech type families: Geist for text and controls, Space
+Grotesk for headings, and JetBrains Mono for code and technical labels. The Latin
+and Latin Extended WOFF2 subsets match the Google Fonts files used by
+`@esdras/ui-components/fonts`. Nuxt serves them under `/ledgerly/fonts/`, with
+preload for the primary body and heading subsets. The original OFL notices are
+stored alongside the fonts in `public/fonts/`.
+
 ## Motion
 
 Tokens in `app/assets/main.css` mirror the Esdras Tech identity (`--ease-out`
