@@ -24,6 +24,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.domain.account import OWNER_NAME_MAX_LENGTH
+from app.domain.ledger import EntryKind
 from app.domain.transaction import DESCRIPTION_MAX_LENGTH, TransactionType
 from app.infrastructure.db.base import Base
 
@@ -66,6 +67,45 @@ class TransactionRow(Base):
     counterparty_account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("accounts.id"))
     description: Mapped[str | None] = mapped_column(String(DESCRIPTION_MAX_LENGTH))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class JournalEntryRow(Base):
+    """One movement of money, in double entry (docs/en/DECISIONS.md #14)."""
+
+    __tablename__ = "journal_entries"
+
+    # For a transfer, the same id as the statement lines' transfer_id.
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    kind: Mapped[EntryKind] = mapped_column(
+        Enum(
+            EntryKind,
+            name="entry_kind",
+            values_callable=lambda enum: [member.value for member in enum],
+        )
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PostingRow(Base):
+    """One side of an entry. Positive puts money into the account; NULL account is EXTERNAL.
+
+    A deferred constraint trigger (see the migration) refuses, at commit, any entry whose
+    postings don't add up to zero.
+    """
+
+    __tablename__ = "postings"
+    __table_args__ = (
+        CheckConstraint("amount_cents <> 0", name="amount_not_zero"),
+        Index("ix_postings_account_id", "account_id"),
+        Index("ix_postings_entry_id", "entry_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    entry_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("journal_entries.id", ondelete="CASCADE")
+    )
+    account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("accounts.id"))
+    amount_cents: Mapped[int] = mapped_column(BigInteger)
 
 
 class IdempotencyKeyRow(Base):

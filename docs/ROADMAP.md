@@ -66,6 +66,11 @@
 - [x] Firewall rate limit per IP, global write cap per hour (`429 write_limit_reached`)
 - [x] Daily purge of demo data older than 48 hours, idempotency keys included (DECISIONS #13)
 
+### 0.4: double-entry ledger
+
+- [x] Journal entries and postings for every write, balanced at commit by the database
+- [x] Reconciliation of stored balances against the journal (DECISIONS #14)
+
 ## Later
 
 - [ ] Sign-up/sign-in with JWT, one demo account per visitor

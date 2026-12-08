@@ -79,8 +79,14 @@ def test_purge_removes_old_accounts_and_whoever_they_moved_money_with(
 
     report = with_cron.get("/maintenance/purge", headers={"Authorization": f"Bearer {SECRET}"})
 
-    # Old's deposit and transfer line, Linked's received line; the stored transfer response.
-    assert report.json() == {"accounts": 2, "transactions": 3, "idempotency_keys": 1}
+    # Old's deposit and transfer line, Linked's received line; their two journal entries
+    # (the deposit, the transfer); the stored transfer response.
+    assert report.json() == {
+        "accounts": 2,
+        "transactions": 3,
+        "journal_entries": 2,
+        "idempotency_keys": 1,
+    }
     assert with_cron.get(f"/accounts/{old}").status_code == 404
     assert with_cron.get(f"/accounts/{linked}").status_code == 404
     assert with_cron.get(f"/accounts/{unrelated}").status_code == 200
@@ -91,5 +97,10 @@ def test_purge_keeps_recent_data(with_cron: TestClient, make_account) -> None:
 
     report = with_cron.get("/maintenance/purge", headers={"Authorization": f"Bearer {SECRET}"})
 
-    assert report.json() == {"accounts": 0, "transactions": 0, "idempotency_keys": 0}
+    assert report.json() == {
+        "accounts": 0,
+        "transactions": 0,
+        "journal_entries": 0,
+        "idempotency_keys": 0,
+    }
     assert with_cron.get(f"/accounts/{account_id}").json()["balance_cents"] == 1000

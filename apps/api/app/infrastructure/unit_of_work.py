@@ -4,6 +4,7 @@ from app.infrastructure.repositories import (
     SqlAlchemyAccountRepository,
     SqlAlchemyDemoData,
     SqlAlchemyIdempotencyStore,
+    SqlAlchemyJournal,
     SqlAlchemyTransactionRepository,
 )
 
@@ -18,6 +19,7 @@ class SqlAlchemyUnitOfWork:
         self._session = session
         self.accounts = SqlAlchemyAccountRepository(session)
         self.transactions = SqlAlchemyTransactionRepository(session)
+        self.journal = SqlAlchemyJournal(session)
         self.idempotency = SqlAlchemyIdempotencyStore(session)
         self.demo_data = SqlAlchemyDemoData(session)
 

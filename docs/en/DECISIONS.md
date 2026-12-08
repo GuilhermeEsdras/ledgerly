@@ -184,3 +184,19 @@ comments point here by number (for example `docs/en/DECISIONS.md #2`), so number
   hour; the per-IP rule makes that harder. Count and write aren't atomic, so the cap can be
   passed by a few rows. Data lives for at most 48 hours, as the home page says. Sign-in
   (roadmap) is what would replace the global cap with a per-user one.
+
+## 14. Double-entry journal behind the balances
+
+**Status:** done (0.4)
+
+- **Context:** each account stored its balance and a statement line per movement. Nothing tied
+  the two together, and nothing proved that money was only moved, never created or lost.
+- **Decision:** every write also records a journal entry with two postings that add up to zero
+  (`journal_entries`, `postings`). Money entering or leaving the system is posted against the
+  outside world, a posting with no account. A deferred constraint trigger checks each entry's
+  sum at commit, so even SQL that skips the domain can't save an unbalanced entry.
+  `/maintenance/reconcile` (with `CRON_SECRET`) lists any account whose stored balance differs
+  from the sum of its postings. The migration replays existing statement lines into the journal.
+- **Trade-off:** the stored balance stays the source for reads and the `CHECK >= 0` guard, so
+  it is a cached projection of the ledger, kept in the same transaction, rather than computed
+  on every read. Each write inserts two more rows. The API contract doesn't change.

@@ -191,3 +191,20 @@ cede a cambio. Los comentarios del código apuntan aquí por número (por ejempl
   hasta una hora; la regla por IP lo dificulta. Contar y escribir no es atómico, así que el tope
   puede pasarse por unas filas. Los datos viven como máximo 48 horas, como avisa la página de
   inicio. El inicio de sesión (roadmap) es lo que cambiaría el tope global por uno por usuario.
+
+## 14. Libro diario de partida doble detrás de los saldos
+
+**Estado:** hecho (0.4)
+
+- **Contexto:** cada cuenta guardaba su saldo y una línea de extracto por movimiento. Nada los
+  vinculaba, y nada probaba que el dinero solo se movía, sin crearse ni perderse.
+- **Decisión:** cada escritura registra también un asiento con dos partidas que suman cero
+  (`journal_entries`, `postings`). El dinero que entra o sale del sistema se asienta contra el
+  mundo exterior, una partida sin cuenta. Un constraint trigger diferido verifica la suma de
+  cada asiento en el commit, así que ni un SQL que salte el dominio guarda un asiento
+  desbalanceado. `/maintenance/reconcile` (con `CRON_SECRET`) lista las cuentas cuyo saldo
+  difiere de la suma de sus partidas. La migración reconstruye el diario desde las líneas
+  existentes.
+- **Concesión:** el saldo guardado sigue siendo la fuente de las lecturas y de la regla
+  `CHECK >= 0`; es una proyección del diario mantenida en la misma transacción, no un cálculo
+  en cada lectura. Cada escritura inserta dos filas más. El contrato de la API no cambia.

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from app.application.ports import UnitOfWork
 from app.domain.account import Account, transfer
 from app.domain.errors import SameAccountTransfer
+from app.domain.ledger import JournalEntry
 from app.domain.money import Money
 from app.domain.transaction import Transaction
 
@@ -45,6 +46,10 @@ class Transfer:
         sent, received = transfer(source, destination, amount, command.description)
         self.uow.accounts.save(source)
         self.uow.accounts.save(destination)
+        assert sent.transfer_id is not None
+        self.uow.journal.add(
+            JournalEntry.transfer(source.id, destination.id, amount, entry_id=sent.transfer_id)
+        )
         stored_sent = self.uow.transactions.add(sent)
         self.uow.transactions.add(received)
         return TransferResult(sent=stored_sent, recipient=destination)

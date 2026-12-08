@@ -184,3 +184,19 @@ os números nunca mudam.
   hora; a regra por IP dificulta isso. Contar e gravar não é atômico, então o teto pode passar
   por algumas linhas. Os dados vivem no máximo 48 horas, como a página inicial avisa. O login
   (roadmap) é o que trocaria o teto global por um teto por usuário.
+
+## 14. Diário de dupla entrada por trás dos saldos
+
+**Status:** feito (0.4)
+
+- **Contexto:** cada conta guardava o saldo e uma linha de extrato por movimento. Nada ligava
+  os dois, e nada provava que o dinheiro só era movido, nunca criado nem perdido.
+- **Decisão:** toda escrita registra também um lançamento com duas partidas que somam zero
+  (`journal_entries`, `postings`). Dinheiro que entra ou sai do sistema é lançado contra o
+  mundo externo, uma partida sem conta. Uma constraint trigger adiada confere a soma de cada
+  lançamento no commit, então nem um SQL que pule o domínio grava um lançamento desbalanceado.
+  `/maintenance/reconcile` (com `CRON_SECRET`) lista contas cujo saldo difere da soma das
+  partidas. A migration reconstrói o diário a partir das linhas de extrato existentes.
+- **Concessão:** o saldo gravado continua sendo a fonte das leituras e da trava `CHECK >= 0`;
+  é uma projeção do diário mantida na mesma transação, não um cálculo a cada leitura. Cada
+  escrita insere duas linhas a mais. O contrato da API não muda.

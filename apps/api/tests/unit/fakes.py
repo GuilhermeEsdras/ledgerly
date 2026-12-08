@@ -12,9 +12,10 @@ from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from app.application.ports import KeyAlreadyStored, PurgeReport, StoredResponse
+from app.application.ports import BalanceMismatch, KeyAlreadyStored, PurgeReport, StoredResponse
 from app.domain.account import Account
 from app.domain.errors import AccountNotFound
+from app.domain.ledger import JournalEntry
 from app.domain.transaction import Transaction
 
 
@@ -63,6 +64,27 @@ class FakeTransactions:
         return mine[:limit]
 
 
+class FakeJournal:
+    def __init__(self, accounts: dict[uuid.UUID, Account], entries: list[JournalEntry]) -> None:
+        self._accounts = accounts
+        self.entries = entries
+
+    def add(self, entry: JournalEntry) -> None:
+        self.entries.append(entry)
+
+    def mismatches(self) -> list[BalanceMismatch]:
+        totals = dict.fromkeys(self._accounts, 0)
+        for entry in self.entries:
+            for posting in entry.postings:
+                if posting.account_id is not None:
+                    totals[posting.account_id] += posting.amount_cents
+        return [
+            BalanceMismatch(account_id, account.balance.cents, totals[account_id])
+            for account_id, account in self._accounts.items()
+            if account.balance.cents != totals[account_id]
+        ]
+
+
 class FakeIdempotency:
     def __init__(self, rows: dict[str, StoredResponse]) -> None:
         self.rows = rows
@@ -101,8 +123,10 @@ class FakeUnitOfWork:
         self._accounts: dict[uuid.UUID, Account] = {}
         self._transactions: list[Transaction] = []
         self._keys: dict[str, StoredResponse] = {}
+        self._entries: list[JournalEntry] = []
         self.accounts = FakeAccounts(self._accounts)
         self.transactions = FakeTransactions(self._transactions)
+        self.journal = FakeJournal(self._accounts, self._entries)
         self.idempotency = FakeIdempotency(self._keys)
         self.demo_data = FakeDemoData(self._accounts, self._transactions)
         self.commits = 0
@@ -113,14 +137,15 @@ class FakeUnitOfWork:
         self._snapshot = self._take_snapshot()
 
     def rollback(self) -> None:
-        accounts, transactions, keys = copy.deepcopy(self._snapshot)
+        accounts, transactions, keys, entries = copy.deepcopy(self._snapshot)
         self._accounts.clear()
         self._accounts.update(accounts)
         self._transactions[:] = transactions
         self._keys.clear()
         self._keys.update(keys)
+        self._entries[:] = entries
         # The conflicting key is visible once our transaction is over.
         self._keys.update(self.idempotency.committed_elsewhere)
 
-    def _take_snapshot(self) -> tuple[dict, list, dict]:
-        return copy.deepcopy((self._accounts, self._transactions, self._keys))
+    def _take_snapshot(self) -> tuple[dict, list, dict, list]:
+        return copy.deepcopy((self._accounts, self._transactions, self._keys, self._entries))

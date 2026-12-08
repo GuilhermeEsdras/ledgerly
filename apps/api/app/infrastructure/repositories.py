@@ -9,12 +9,24 @@ from sqlalchemy import CursorResult, Delete, delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.application.ports import KeyAlreadyStored, PurgeReport, StoredResponse
+from app.application.ports import (
+    BalanceMismatch,
+    KeyAlreadyStored,
+    PurgeReport,
+    StoredResponse,
+)
 from app.domain.account import Account
 from app.domain.errors import AccountNotFound
+from app.domain.ledger import JournalEntry
 from app.domain.transaction import Transaction
 from app.infrastructure import mappers
-from app.infrastructure.orm import AccountRow, IdempotencyKeyRow, TransactionRow
+from app.infrastructure.orm import (
+    AccountRow,
+    IdempotencyKeyRow,
+    JournalEntryRow,
+    PostingRow,
+    TransactionRow,
+)
 
 IDEMPOTENCY_KEY_CONSTRAINT = "pk_idempotency_keys"
 
@@ -125,6 +137,32 @@ _DOOMED_ACCOUNTS = text(
 )
 
 
+class SqlAlchemyJournal:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, entry: JournalEntry) -> None:
+        self._session.add(JournalEntryRow(id=entry.id, kind=entry.kind))
+        self._session.add_all(
+            PostingRow(entry_id=entry.id, account_id=p.account_id, amount_cents=p.amount_cents)
+            for p in entry.postings
+        )
+        self._session.flush()
+
+    def mismatches(self) -> list[BalanceMismatch]:
+        ledger = func.coalesce(func.sum(PostingRow.amount_cents), 0)
+        rows = self._session.execute(
+            select(AccountRow.id, AccountRow.balance_cents, ledger)
+            .outerjoin(PostingRow, PostingRow.account_id == AccountRow.id)
+            .group_by(AccountRow.id)
+            .having(AccountRow.balance_cents != ledger)
+        )
+        # sum() of BIGINT is NUMERIC in Postgres: back to int.
+        return [
+            BalanceMismatch(account_id, stored, int(total)) for account_id, stored, total in rows
+        ]
+
+
 class SqlAlchemyDemoData:
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -142,14 +180,22 @@ class SqlAlchemyDemoData:
 
     def purge_created_before(self, cutoff: datetime) -> PurgeReport:
         ids = list(self._session.scalars(_DOOMED_ACCOUNTS, {"cutoff": cutoff}))
-        transactions = accounts = 0
+        transactions = entries = accounts = 0
         if ids:
-            # Lines first: they reference accounts on both sides of a transfer.
+            # Entries first (their postings go with them, ON DELETE CASCADE), then lines: both
+            # reference accounts on each side of a transfer.
+            touched = select(PostingRow.entry_id).where(PostingRow.account_id.in_(ids))
+            entries = self._delete(delete(JournalEntryRow).where(JournalEntryRow.id.in_(touched)))
             lines = delete(TransactionRow).where(TransactionRow.account_id.in_(ids))
             transactions = self._delete(lines)
             accounts = self._delete(delete(AccountRow).where(AccountRow.id.in_(ids)))
         keys = self._delete(delete(IdempotencyKeyRow).where(IdempotencyKeyRow.created_at < cutoff))
-        return PurgeReport(accounts=accounts, transactions=transactions, idempotency_keys=keys)
+        return PurgeReport(
+            accounts=accounts,
+            transactions=transactions,
+            journal_entries=entries,
+            idempotency_keys=keys,
+        )
 
     def _delete(self, statement: Delete) -> int:
         result: CursorResult = self._session.execute(statement)  # type: ignore[assignment]

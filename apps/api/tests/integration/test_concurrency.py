@@ -11,6 +11,7 @@ from threading import Barrier
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
 
 
 @pytest.fixture
@@ -84,7 +85,7 @@ def test_opposite_transfers_at_once_do_not_deadlock(
 
 
 def test_concurrent_transfer_storm_conserves_money(
-    client: TestClient, make_account, run_at_once
+    client: TestClient, engine: Engine, make_account, run_at_once
 ) -> None:
     """Many crossing transfers, some overdrawing: no cent is created, lost or overdrawn."""
     accounts = [make_account(name, balance_cents=50) for name in ("Ada", "Grace", "Alan", "Edsger")]
@@ -107,3 +108,12 @@ def test_concurrent_transfer_storm_conserves_money(
     balances = [client.get(f"/accounts/{a}").json()["balance_cents"] for a in accounts]
     assert sum(balances) == 200
     assert min(balances) >= 0
+    # And the journal agrees with every balance.
+    with engine.connect() as connection:
+        ledger = connection.execute(
+            text(
+                "SELECT a.balance_cents, COALESCE(sum(p.amount_cents), 0) FROM accounts a"
+                " LEFT JOIN postings p ON p.account_id = a.id GROUP BY a.id"
+            )
+        ).all()
+    assert all(stored == posted for stored, posted in ledger)

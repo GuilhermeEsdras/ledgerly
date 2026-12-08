@@ -61,7 +61,10 @@ def clean_tables(engine: Engine) -> Iterator[None]:
     yield
     with engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE transactions, idempotency_keys, accounts RESTART IDENTITY CASCADE")
+            text(
+                "TRUNCATE journal_entries, postings, transactions, idempotency_keys, accounts"
+                " RESTART IDENTITY CASCADE"
+            )
         )
 
 

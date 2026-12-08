@@ -40,5 +40,29 @@ def purge_expired_demo_data(
     return {
         "accounts": report.accounts,
         "transactions": report.transactions,
+        "journal_entries": report.journal_entries,
         "idempotency_keys": report.idempotency_keys,
+    }
+
+
+@router.get("/reconcile")
+def reconcile_ledger(
+    request: Request,
+    uow: UnitOfWorkDep,
+    authorization: Annotated[str | None, Header()] = None,
+) -> dict[str, object]:
+    """Compare every stored balance with the sum of its postings (DECISIONS #14)."""
+    if not _authorized(request.app.state.settings, authorization):
+        raise HTTPException(status_code=404)
+    mismatches = uow.journal.mismatches()
+    return {
+        "balanced": not mismatches,
+        "mismatches": [
+            {
+                "account_id": str(m.account_id),
+                "stored_cents": m.stored_cents,
+                "ledger_cents": m.ledger_cents,
+            }
+            for m in mismatches
+        ],
     }

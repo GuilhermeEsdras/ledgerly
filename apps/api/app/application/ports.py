@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from app.domain.account import Account
+from app.domain.ledger import JournalEntry
 from app.domain.transaction import Transaction
 
 
@@ -65,6 +66,25 @@ class TransactionRepository(Protocol):
         ...
 
 
+@dataclass(frozen=True, slots=True)
+class BalanceMismatch:
+    """An account whose stored balance disagrees with the sum of its postings."""
+
+    account_id: uuid.UUID
+    stored_cents: int
+    ledger_cents: int
+
+
+class Journal(Protocol):
+    def add(self, entry: JournalEntry) -> None:
+        """Record an entry and its postings in the current transaction."""
+        ...
+
+    def mismatches(self) -> list[BalanceMismatch]:
+        """Accounts whose balance isn't the sum of their postings. Empty when all is well."""
+        ...
+
+
 class IdempotencyStore(Protocol):
     def get(self, key: str) -> StoredResponse | None: ...
 
@@ -79,6 +99,7 @@ class PurgeReport:
 
     accounts: int
     transactions: int
+    journal_entries: int
     idempotency_keys: int
 
 
@@ -104,6 +125,7 @@ class UnitOfWork(Protocol):
 
     accounts: AccountRepository
     transactions: TransactionRepository
+    journal: Journal
     idempotency: IdempotencyStore
     demo_data: DemoData
 

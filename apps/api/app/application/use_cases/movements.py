@@ -2,6 +2,7 @@ import uuid
 from dataclasses import dataclass
 
 from app.application.ports import UnitOfWork
+from app.domain.ledger import JournalEntry
 from app.domain.money import Money
 from app.domain.transaction import Transaction
 
@@ -24,6 +25,7 @@ class Deposit:
         account = self.uow.accounts.get_for_update(command.account_id)
         line = account.deposit(amount, command.description)
         self.uow.accounts.save(account)
+        self.uow.journal.add(JournalEntry.deposit(account.id, amount))
         return self.uow.transactions.add(line)
 
 
@@ -38,4 +40,5 @@ class Withdraw:
         account = self.uow.accounts.get_for_update(command.account_id)
         line = account.withdraw(amount, command.description)
         self.uow.accounts.save(account)
+        self.uow.journal.add(JournalEntry.withdrawal(account.id, amount))
         return self.uow.transactions.add(line)
