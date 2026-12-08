@@ -81,3 +81,29 @@ def test_opposite_transfers_at_once_do_not_deadlock(
     assert statuses == [201] * 10
     assert client.get(f"/accounts/{ada}").json()["balance_cents"] == 1000
     assert client.get(f"/accounts/{grace}").json()["balance_cents"] == 1000
+
+
+def test_concurrent_transfer_storm_conserves_money(
+    client: TestClient, make_account, run_at_once
+) -> None:
+    """Many crossing transfers, some overdrawing: no cent is created, lost or overdrawn."""
+    accounts = [make_account(name, balance_cents=50) for name in ("Ada", "Grace", "Alan", "Edsger")]
+
+    def send(source: str, destination: str, amount: int) -> Callable[[TestClient], int]:
+        def call(c: TestClient) -> int:
+            body = {"from_account_id": source, "to_account_id": destination, "amount_cents": amount}
+            return c.post("/transfers", json=body).status_code
+
+        return call
+
+    # Every ordered pair, twice, with amounts big enough that some must be refused.
+    calls = [
+        send(a, b, amount) for amount in (30, 40) for a in accounts for b in accounts if a != b
+    ]
+    statuses = run_at_once(*calls)
+
+    assert set(statuses) <= {201, 409}
+    assert 201 in statuses
+    balances = [client.get(f"/accounts/{a}").json()["balance_cents"] for a in accounts]
+    assert sum(balances) == 200
+    assert min(balances) >= 0
