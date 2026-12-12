@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Required by dorny/paths-filter on pull_request events to list changed files via the GitHub Pull Requests API.
+      pull-requests: read
+    outputs:
+      api: ${{ steps.result.outputs.api }}
+      web: ${{ steps.result.outputs.web }}
+    steps:
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - '.github/workflows/api.yml'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'apps/web/**'
+              - 'apps/api/openapi.json'
+              - '.github/workflows/web.yml'
+              - '.github/workflows/ci.yml'
+
+      # On push to main and merge_group, run both suites unconditionally so the default branch
+      # and merge queue always verify the full repository regardless of diff heuristics.
+      - id: result
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          API_CHANGED: ${{ steps.filter.outputs.api }}
+          WEB_CHANGED: ${{ steps.filter.outputs.web }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "api=${API_CHANGED:-false}" >> "$GITHUB_OUTPUT"
+            echo "web=${WEB_CHANGED:-false}" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    uses: ./.github/workflows/api.yml
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/web.yml
+
+  ci-ok:
+    name: ci-ok
+    runs-on: ubuntu-latest
+    needs: [changes, api, web]
+    if: always()
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      API_RESULT: ${{ needs.api.result }}
+      WEB_RESULT: ${{ needs.web.result }}
+    steps:
+      - name: Enforce unified CI gate
+        shell: bash
+        run: |
+          echo "changes=${CHANGES_RESULT} api=${API_RESULT} web=${WEB_RESULT}"
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "Path filter job failed (result: $CHANGES_RESULT)."
+            exit 1
+          fi
+          for job_result in "$API_RESULT" "$WEB_RESULT"; do
+            case "$job_result" in
+              success|skipped) ;;
+              *)
+                echo "Required check did not pass (result: $job_result)."
+                exit 1
+                ;;
+            esac
+          done
