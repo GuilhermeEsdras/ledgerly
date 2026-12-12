@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     demo_retention_hours: int = 48
     # Vercel Cron sends "Authorization: Bearer $CRON_SECRET". Unset: the purge route answers 404.
     cron_secret: str | None = None
+    # Short timeout for live SVG status badges/covers so cold starts fall back gracefully.
+    svg_probe_timeout_seconds: float = 1.5
 
     @field_validator("database_url")
     @classmethod

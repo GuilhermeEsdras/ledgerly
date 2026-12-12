@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.application.demo_limits import WriteQuota
 from app.infrastructure.db.engine import SessionFactory, build_engine, build_session_factory
 from app.interfaces.http.errors import register_error_handlers
-from app.interfaces.http.routers import accounts, health, maintenance, transfers
+from app.interfaces.http.routers import accounts, health, maintenance, svg, transfers
 from app.settings import Settings
 
 API_VERSION = "0.3.0"
@@ -40,6 +40,7 @@ def build_api(settings: Settings, session_factory: SessionFactory) -> FastAPI:
     api.include_router(accounts.router)
     api.include_router(transfers.router)
     api.include_router(maintenance.router)
+    api.include_router(svg.router)
     return api
 
 
