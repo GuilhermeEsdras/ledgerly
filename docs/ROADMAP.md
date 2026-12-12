@@ -1,4 +1,8 @@
+<a id="top"></a>
+
 # Roadmap
+
+[← Deploy](DEPLOY.md) · [README](../README.md) · [API README](../apps/api/README.md) · [Web README](../apps/web/README.md)
 
 ## Done
 
@@ -71,6 +75,13 @@
 - [x] Journal entries and postings for every write, balanced at commit by the database
 - [x] Reconciliation of stored balances against the journal (DECISIONS #14)
 
+### 0.5: CI hardening, dynamic SVG & multilingual docs
+
+- [x] Unified `ci-ok` gate with path filtering, SHA-pinned Actions, Dependabot v2, and `SECURITY.md`
+- [x] Animated pure-SVG cover & live status badges (`GET /svg/cover`, `GET /svg/badge/status`,
+      `GET /svg/badge/invariants`) with `en`, `pt-BR`, `es` and dark/light themes
+- [x] Interlinked multilingual READMEs with `<picture>` dark/light theme adaptation
+
 ## Later
 
 - [ ] Sign-up/sign-in with JWT, one demo account per visitor
@@ -78,4 +89,11 @@
 - [ ] Component tests and end-to-end tests with Playwright
 - [ ] Transactional outbox and a queue for notifications (see
       [Engineering principles](en/ENGINEERING-PRINCIPLES.md#from-a-demo-to-millions))
-- [ ] A Spanish banner for `README.es.md` (it uses the English one for now)
+
+---
+
+<p align="center">
+  <a href="DEPLOY.md">← Previous: Deploy</a> ·
+  <a href="../README.md">Back to README</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>

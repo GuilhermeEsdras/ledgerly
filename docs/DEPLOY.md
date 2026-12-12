@@ -1,4 +1,8 @@
+<a id="top"></a>
+
 # Deploy
+
+[← README](../README.md) · [Engineering principles](en/ENGINEERING-PRINCIPLES.md) · [Roadmap →](ROADMAP.md)
 
 Everything runs on free tiers: Vercel (Hobby) for the front end and the API, Neon (Free) for
 PostgreSQL, GitHub Actions for CI.
@@ -88,7 +92,11 @@ function calls.
 - Pushes to `main` can deploy Ledgerly Web to production. The API requires an explicit
   production deploy. `apps/api/vercel.json` disables automatic Git deployments for `main`.
 
-## Deploy budget
+#<a id="top"></a>
+
+# Deploy
+
+[← README](../README.md) · [Engineering principles](en/ENGINEERING-PRINCIPLES.md) · [Roadmap →](ROADMAP.md) budget
 
 The Vercel Hobby plan allows 100 deployments a day per account, previews included, and the
 lab and the other sites share that budget. A push to `main` can use one slot for Ledgerly Web.
@@ -101,6 +109,16 @@ counts toward the budget.
 - [ ] `https://lab.esdras.tech/ledgerly/docs` shows the engineering docs
 - [ ] `https://lab.esdras.tech/ledgerly/api/docs` opens Swagger UI
 - [ ] `https://lab.esdras.tech/ledgerly/api/health/db` returns `"database": "reachable"`
+- [ ] `https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&lang=en` renders `image/svg+xml`
+- [ ] `https://lab.esdras.tech/ledgerly/api/svg/badge/status?theme=dark&lang=en` renders live status SVG
 - [ ] `.../ledgerly/api/maintenance/purge` without the secret returns 404
 - [ ] Cron Jobs tab of `ledgerlyapi` lists the daily purge
 - [ ] No `.env` file in the repository; secrets only in Vercel
+
+---
+
+<p align="center">
+  <a href="en/ENGINEERING-PRINCIPLES.md">← Previous: Engineering principles</a> ·
+  <a href="ROADMAP.md">Next: Roadmap →</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>

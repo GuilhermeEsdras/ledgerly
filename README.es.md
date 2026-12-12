@@ -1,6 +1,12 @@
+<a id="top"></a>
+
 <p align="center">
   <a href="https://lab.esdras.tech/ledgerly/">
-    <img src="docs/assets/banner.en.png" alt="Ledgerly: cada centavo en su lugar, incluso bajo presión. Una billetera digital hecha con Nuxt, FastAPI y PostgreSQL." width="100%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&amp;lang=es">
+      <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=light&amp;lang=es">
+      <img src="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&amp;lang=es" alt="Ledgerly: cada centavo en su lugar, incluso bajo presión. Una billetera digital en partida doble hecha con Nuxt, FastAPI y PostgreSQL." width="100%">
+    </picture>
   </a>
 </p>
 
@@ -8,41 +14,78 @@
   <a href="README.md">English</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <strong>Español</strong>
 </p>
 
+<!-- Badges estáticos de tecnologías y herramientas -->
+<p align="center">
+  <img alt="Nuxt 4" src="https://img.shields.io/badge/Nuxt-4-00DC82?style=flat-square&logo=nuxt&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="SQLAlchemy 2.0" src="https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-lightgrey?style=flat-square"></a>
+</p>
+
+<!-- Badges interactivos y estado en vivo -->
 <p align="center">
   <a href="https://lab.esdras.tech/ledgerly/"><img alt="Demo en vivo" src="https://img.shields.io/badge/en%20vivo-lab.esdras.tech%2Fledgerly-8b5cf6?style=flat-square"></a>
   <a href="https://lab.esdras.tech/ledgerly/docs"><img alt="Docs de ingeniería" src="https://img.shields.io/badge/docs-ingenier%C3%ADa-a78bfa?style=flat-square"></a>
-  <a href="https://lab.esdras.tech/ledgerly/api/docs"><img alt="Docs de la API" src="https://img.shields.io/badge/API-Swagger%20UI-38bdf8?style=flat-square"></a>
-  <img alt="Nuxt 4" src="https://img.shields.io/badge/Nuxt-4-00DC82?style=flat-square&logo=nuxt&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square&logo=fastapi&logoColor=white">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white">
-  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-lightgrey?style=flat-square"></a>
+  <a href="https://lab.esdras.tech/ledgerly/api/docs"><img alt="Swagger UI de la API" src="https://img.shields.io/badge/API-Swagger%20UI-38bdf8?style=flat-square"></a>
+  <a href="https://github.com/GuilhermeEsdras/ledgerly/actions/workflows/ci.yml"><img alt="Estado de CI" src="https://github.com/GuilhermeEsdras/ledgerly/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://lab.esdras.tech/ledgerly/api/health/db">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/ledgerly/api/svg/badge/status?theme=dark&amp;lang=es">
+      <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/ledgerly/api/svg/badge/status?theme=light&amp;lang=es">
+      <img alt="Estado en vivo de API y PostgreSQL" src="https://lab.esdras.tech/ledgerly/api/svg/badge/status?theme=dark&amp;lang=es">
+    </picture>
+  </a>
+  <a href="docs/es/DECISIONS.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/ledgerly/api/svg/badge/invariants?theme=dark&amp;lang=es">
+      <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/ledgerly/api/svg/badge/invariants?theme=light&amp;lang=es">
+      <img alt="Invariantes del libro mayor" src="https://lab.esdras.tech/ledgerly/api/svg/badge/invariants?theme=dark&amp;lang=es">
+    </picture>
+  </a>
+  <a href="SECURITY.md"><img alt="Política de seguridad" src="https://img.shields.io/badge/seguridad-reporte%20privado-059669?style=flat-square"></a>
 </p>
 
 # Ledgerly
 
-Una billetera digital pequeña: abre cuentas, deposita, retira, transfiere y consulta el extracto.
-El dominio es simple a propósito, para que el foco esté en lo que mantiene correcto un código que
-maneja dinero: **centavos enteros**, **transacciones en la base con bloqueo de fila**, **escrituras
-idempotentes** y una API en **Clean Architecture**, cuyas reglas corren sin framework web ni base
-de datos.
+Una billetera digital pensada para demostrar qué mantiene confiable a un software financiero bajo concurrencia real: **contabilidad en centavos enteros**, **asientos de partida doble**, **bloqueo de fila (`SELECT ... FOR UPDATE`)**, **escrituras idempotentes (`Idempotency-Key`)** y **Clean Architecture en 4 anillos**, cuyas reglas de negocio corren sin framework web ni base de datos.
 
 > [!NOTE]
-> Proyecto de portafolio, solo con dinero de demostración. Todavía no hay inicio de sesión: el
-> enlace de una cuenta es su llave. Las cuentas de demostración se borran a las 48 horas, y la API
-> limita las escrituras para proteger los planes gratuitos.
+> Proyecto de portafolio solo con dinero de demostración. Todavía no hay inicio de sesión: el enlace de cada cuenta es su llave. Las cuentas demo se eliminan tras 48 horas y las escrituras tienen límite para proteger los planes gratuitos.
 
-## ✨ Qué puedes probar
+## Índice
 
-| | |
+- [Qué puedes probar en vivo](#-qué-puedes-probar-en-vivo)
+- [Por qué importan estas garantías](#-por-qué-importan-estas-garantías)
+- [Cómo encajan las piezas](#-cómo-encajan-las-piezas)
+- [Cómo funciona el SVG en vivo](#-cómo-funciona-el-svg-en-vivo)
+- [Stack y calidad](#-stack-y-calidad)
+- [Estructura del repositorio](#-estructura-del-repositorio)
+- [Correr en local](#-correr-en-local)
+- [Documentación conectada](#-documentación-conectada)
+- [Licencia y seguridad](#-licencia-y-seguridad)
+
+## ✨ Qué puedes probar en vivo
+
+| Funcionalidad | Qué ocurre en la práctica |
 |---|---|
-| 🏦 **Cuentas** | Abre cuentas o crea, con un clic, dos cuentas de ejemplo con historial. Cada una es una tarjeta que se inclina bajo el puntero. |
-| 💸 **Movimientos** | Depósito, retiro y transferencia, con validación y estados de carga y de error. |
-| 📒 **Extracto** | Agrupado por día, con el saldo después de cada movimiento, paginado por cursor. |
-| 🔁 **Reenvío** | Reenvía la última operación con la misma `Idempotency-Key`: la API devuelve la primera respuesta y el saldo no cambia. |
-| 🏁 **Carrera** | Lanza dos retiros del saldo completo en el mismo instante: el bloqueo de fila deja pasar exactamente uno y el otro recibe `409 insufficient_funds`. |
-| 🔎 **Por dentro** | Cada petición de la página, con método, ruta, status, tiempo y clave. |
-| 📐 **Docs de ingeniería** | [`/ledgerly/docs`](https://lab.esdras.tech/ledgerly/docs): la arquitectura, un depósito paso a paso, SOLID con archivos reales, el stack y cómo escalaría. |
-| 🌐 **Tres idiomas** | Inglés, portugués de Brasil y español, elegidos por el navegador y cambiables en la cabecera. |
+| 🏦 **Cuentas** | Abre cuentas o crea en un clic dos cuentas de ejemplo con historial, presentadas en tarjetas con inclinación 3D. |
+| 💸 **Movimientos** | Depósito, retiro y transferencia con validación de dominio, estados de carga y errores uniformes. |
+| 📒 **Partida doble** | Cada movimiento registra asientos balanceados (`Σ = 0`) y alimenta el extracto por día paginado por cursor. |
+| 🔁 **Reenvío idempotente** | Reenvía la última operación con la misma `Idempotency-Key`: la API devuelve la respuesta original (`Idempotent-Replayed: true`) sin alterar saldos. |
+| 🏁 **Carrera de concurrencia** | Lanza dos retiros del saldo completo al mismo tiempo: `FOR UPDATE` serializa el acceso, uno pasa y el otro recibe `409 insufficient_funds`. |
+| 🔎 **Por dentro** | Inspector en tiempo real con método HTTP, ruta, código de estado, latencia y clave de idempotencia. |
+| 📐 **Docs de ingeniería** | [`/ledgerly/docs`](https://lab.esdras.tech/ledgerly/docs): recorrido por los 4 anillos, flujo paso a paso, SOLID con archivos reales y cómo escalar. |
+| 🌐 **Tres idiomas** | Inglés, portugués de Brasil y español en la interfaz, errores, documentación y portadas SVG dinámicas. |
+
+## 🛡️ Por qué importan estas garantías
+
+- **Centavos enteros (`Money`)**: La coma flotante acumula errores de redondeo (`0.1 + 0.2 != 0.3`). Todo importe se transporta y guarda como entero en centavos.
+- **Libro mayor + trigger diferida**: Cada escritura genera filas en `journal_entries` y `postings` cuya suma cero se valida al hacer commit mediante trigger en PostgreSQL.
+- **Locks sin deadlocks**: Retiros y transferencias bloquean cuentas con `SELECT ... FOR UPDATE`, ordenando los UUIDs de manera determinista en transferencias.
+- **Un solo origen**: El navegador consume `/ledgerly/api/*` directamente en `lab.esdras.tech`, evitando CORS y preflights.
+- **OpenAPI como SSOT**: La API exporta `openapi.json` y el front end genera tipos TypeScript y límites de validación desde allí (`pnpm gen:api`).
 
 ## 🧱 Cómo encajan las piezas
 
@@ -51,100 +94,95 @@ flowchart LR
   B[Navegador] -->|/ledgerly/*| L[lab.esdras.tech<br/>proxy Next.js]
   L -->|/ledgerly/api/*| A[FastAPI<br/>Vercel Function · gru1]
   L -->|/ledgerly/*| W[Nuxt 4<br/>Vercel · gru1]
-  A -->|SQLAlchemy + psycopg| D[(PostgreSQL<br/>Neon · São Paulo)]
+  A -->|SQLAlchemy + psycopg| D[(PostgreSQL 17<br/>Neon · São Paulo)]
 ```
 
-Dentro de la API, cuatro anillos con dependencias que solo apuntan hacia dentro:
+Dentro de la API, las dependencias apuntan estrictamente hacia dentro entre los cuatro anillos (`domain -> application <- infrastructure / interfaces/http`):
 
 ```mermaid
 flowchart LR
-  H[interfaces/http<br/>FastAPI] --> AP[application<br/>casos de uso, puertos]
-  I[infrastructure<br/>SQLAlchemy] --> AP
-  AP --> D[domain<br/>Money, Account]
+  H[interfaces/http<br/>FastAPI · SVG · OpenAPI] --> AP[application<br/>casos de uso · puertos]
+  I[infrastructure<br/>SQLAlchemy · sondas] --> AP
+  AP --> D[domain<br/>Money · Account · JournalEntry]
 ```
 
-El navegador solo llama a `/ledgerly/api` en el propio origen de la página, así que no hay CORS.
-Más en [Arquitectura](docs/es/ARCHITECTURE.md).
+Más detalles en [Arquitectura](docs/es/ARCHITECTURE.md) y [Decisiones](docs/es/DECISIONS.md).
 
-## 🧠 Decisiones principales
+## 🎨 Cómo funciona el SVG en vivo
 
-- **Centavos enteros.** Los montos son `int` desde la base hasta la pantalla, envueltos en el
-  dominio como `Money`. La coma flotante no representa 0,10 con exactitud; los centavos enteros sí.
-- **Bloqueo de fila.** Retiro y transferencia leen la cuenta con `SELECT ... FOR UPDATE` dentro de
-  una transacción. Una segunda petición espera a que termine la primera y ya ve el saldo nuevo.
-  Las transferencias bloquean las dos cuentas siempre en el mismo orden, para evitar deadlocks.
-- **Escritura idempotente.** Toda escritura acepta `Idempotency-Key`. La primera respuesta queda
-  guardada; repetir la clave devuelve esa respuesta (`Idempotent-Replayed: true`) sin aplicarla
-  otra vez.
-- **Clean Architecture.** Dominio puro, casos de uso con puertos (`typing.Protocol`),
-  infraestructura SQLAlchemy y una capa HTTP delgada con un único mapa de código de error a status.
-- **Una fuente para cada límite.** 60 caracteres en el nombre, 140 en la descripción y el tope por
-  operación nacen en el dominio y llegan al front end por el esquema OpenAPI, generados.
+La portada animada y los badges de estado al inicio de este README se generan bajo demanda en FastAPI con **cero JavaScript**:
 
-La justificación completa, con lo que se cedió en cada caso, está en
-[Decisiones](docs/es/DECISIONS.md).
+1. **Aislamiento en la capa HTTP**: Las rutas (`/svg/cover`, `/svg/badge/status`, `/svg/badge/invariants`) residen en `interfaces/http` con `include_in_schema=False`, sin ensuciar `openapi.json` ni los tipos del front end.
+2. **Sonda rápida en tiempo real**: Una sonda ligera en infraestructura verifica la API y ejecuta `SELECT 1` en PostgreSQL con timeout corto (`1.5s`), aplicando fallback elegante (`iniciando` / `degradada`) en cold starts o caídas.
+3. **SVG puro + CSS `@keyframes`**: Las animaciones usan CSS `@keyframes` con soporte a `prefers-reduced-motion` y sin etiquetas `<script>`, garantizando compatibilidad con el proxy `camo` de GitHub.
+4. **Caché breve y tema automático**: Las respuestas envían `Content-Type: image/svg+xml; charset=utf-8`, `X-Content-Type-Options: nosniff` y `Cache-Control: public, max-age=30, s-maxage=30, stale-while-revalidate=60`, mientras `<picture>` + `prefers-color-scheme` alterna entre `dark` y `light`.
 
-## 🛠️ Stack
+## 🛠️ Stack y calidad
 
-| Capa | Tecnología |
+| Capa | Tecnologías y Controles |
 |---|---|
-| Front end | Nuxt 4, Vue 3, TypeScript, Vitest, ESLint, Unicorn Studio (fondo WebGL) |
-| API | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic, pytest, Ruff |
-| Base de datos | PostgreSQL (Neon en producción, Docker en local) |
-| Contrato | Esquema OpenAPI exportado por la API → tipos y límites TypeScript generados para el front end |
-| CI | GitHub Actions, un workflow por app, disparado por ruta |
-| Hosting | Vercel (front end + API como Python Function), servidos en `lab.esdras.tech` |
+| **Front end** | Nuxt 4, Vue 3, TypeScript, ESLint, `vue-tsc`, Vitest, Unicorn Studio (fondo WebGL) |
+| **API** | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic, Ruff, pytest (unitarios + integración con Postgres real) |
+| **Base de datos** | PostgreSQL 17 (Neon en producción, Docker Compose en local) |
+| **Contrato** | `scripts.export_openapi` → `openapi.json` → `pnpm gen:api` (`app/types/`) |
+| **CI y Seguridad** | Gate unificado `ci-ok` con filtro de rutas, Actions fijadas por SHA, `permissions` mínimas, Dependabot v2 y `SECURITY.md` |
+| **Hosting** | Vercel (Web + API Function en `gru1`), servidos en `lab.esdras.tech/ledgerly` |
 
-Toda versión está fijada (`==` en Python, versiones exactas en `package.json`), y los lockfiles
-están versionados.
-
-## 📁 Estructura
+## 📁 Estructura del repositorio
 
 ```text
 ledgerly/
 ├─ apps/
-│  ├─ api/                FastAPI: domain → application → infrastructure → interfaces/http
-│  └─ web/                Nuxt, por feature (accounts, demo, docs), servido en /ledgerly/
+│  ├─ api/                FastAPI en Clean Architecture de 4 anillos (apps/api/README.md)
+│  └─ web/                Nuxt 4 organizado por feature (apps/web/README.md)
 ├─ docs/
-│  ├─ en/ pt-BR/ es/      arquitectura, decisiones, principios de ingeniería
-│  ├─ ROADMAP.md          lo que está listo y lo que viene
-│  └─ DEPLOY.md           Vercel, Neon y el proxy del lab
-├─ docker-compose.yml     Postgres local (+ contenedor opcional de la API)
-├─ Makefile               tareas comunes: `make help`
-└─ .github/workflows/     CI de cada app
+│  ├─ en/ pt-BR/ es/      Arquitectura, Decisiones y Principios de Ingeniería
+│  ├─ DEPLOY.md           Despliegue en Vercel, Neon y proxy del lab
+│  └─ ROADMAP.md          Hitos completados y próximos pasos
+├─ .github/
+│  ├─ workflows/          ci.yml (gate ci-ok) + reutilizables api.yml y web.yml
+│  └─ dependabot.yml      Actualizaciones semanales agrupadas por ecosistema
+├─ docker-compose.yml     PostgreSQL 17 local (+ contenedor opcional de la API)
+├─ Makefile               Atajos de desarrollo (`make help`)
+└─ SECURITY.md            Política de reporte privado de vulnerabilidades
 ```
 
 ## 🚀 Correr en local
 
-Requisitos: [uv](https://docs.astral.sh/uv/), Node.js 22+, pnpm y Docker (para Postgres).
+Requisitos: [uv](https://docs.astral.sh/uv/), Node.js 24 (22+), `pnpm` y Docker.
 
 ```bash
-make install        # dependencias de la API y del web
+make install        # instala dependencias de API y Web
 cp apps/api/.env.example apps/api/.env
-make db             # Postgres en el puerto 5432
-make migrate        # aplica las migraciones
+make db             # inicia PostgreSQL 17 en el puerto 5432
+make migrate        # aplica migraciones de Alembic
 make dev-api        # API en http://localhost:8000/ledgerly/api/docs
 make dev-web        # front end en http://localhost:3000/ledgerly/
 ```
 
-`make check` corre todo lo que corre el CI. La API tiene tests unitarios (dominio y casos de uso
-con fakes en memoria, sin base) y tests de integración que necesitan Postgres y vacían las tablas
-después de cada test; usa `TEST_DATABASE_URL` para mantener una base solo de pruebas. Se niegan a
-correr contra una base que no esté en `localhost`. Después de cambiar una ruta, un esquema o un
-límite de la API, corre `make openapi` para actualizar los tipos y el contrato generados del front
-end.
+Ejecuta todas las validaciones con `make check`. Tras modificar rutas, esquemas o límites de la API, ejecuta `make openapi` para regenerar `openapi.json` y `apps/web/app/types/`.
 
-## 📚 Documentación
+## 📚 Documentación conectada
 
 | Documento | Contenido |
 |---|---|
-| [Arquitectura](docs/es/ARCHITECTURE.md) | Los cuatro anillos, un retiro paso a paso, la forma del error, el web por feature |
-| [Decisiones](docs/es/DECISIONS.md) | Centavos enteros, bloqueo de fila, idempotencia, un origen, Clean Architecture, límites generados |
-| [Principios de ingeniería](docs/es/ENGINEERING-PRINCIPLES.md) | SSOT, DRY, KISS, YAGNI, SOLID con archivos reales, por qué cada herramienta, escala a millones |
-| [Roadmap](docs/ROADMAP.md) | Lo que está listo y lo que viene (en inglés) |
-| [Deploy](docs/DEPLOY.md) | Vercel, Neon y el proxy de `lab.esdras.tech` (en inglés) |
-| [API](apps/api/README.md) · [Web](apps/web/README.md) | Comandos y detalles de cada app (en inglés) |
+| [README de la API](apps/api/README.md) | Endpoints (incluyendo rutas SVG), comandos, 4 anillos y variables |
+| [README del Web](apps/web/README.md) | Estructura por feature, i18n, tipos generados, tipografía y motion |
+| [Arquitectura](docs/es/ARCHITECTURE.md) | Diagrama del sistema, flujo de retiro, forma del error y pooling serverless |
+| [Decisiones](docs/es/DECISIONS.md) | ADRs sobre centavos enteros, bloqueo de fila, idempotencia y partida doble |
+| [Principios de ingeniería](docs/es/ENGINEERING-PRINCIPLES.md) | SSOT, DRY, KISS, YAGNI, SOLID con archivos reales y escala a millones |
+| [Guía de Deploy](docs/DEPLOY.md) | Producción en Neon, Vercel y proxy `lab.esdras.tech` (en inglés) |
+| [Roadmap](docs/ROADMAP.md) | Hitos completados y evolución futura (en inglés) |
 
-## 📄 Licencia
+## 📄 Licencia y seguridad
 
-[MIT](LICENSE) · Hecho por [Guilherme Esdras](https://developer.esdras.tech)
+- **Licencia:** [MIT](LICENSE) · Hecho por [Guilherme Esdras](https://developer.esdras.tech)
+- **Seguridad:** Reporta vulnerabilidades de forma privada mediante [GitHub Security Advisories](SECURITY.md).
+
+---
+
+<p align="center">
+  <a href="apps/api/README.md">Siguiente: README de la API →</a> ·
+  <a href="docs/es/ARCHITECTURE.md">Arquitectura</a> ·
+  <a href="#top">↑ Volver arriba</a>
+</p>

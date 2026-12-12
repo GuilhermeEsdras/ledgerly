@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Arquitectura
 
-[English](../en/ARCHITECTURE.md) · [Português (Brasil)](../pt-BR/ARCHITECTURE.md) · **Español**
+[← README](../../README.es.md) · [English](../en/ARCHITECTURE.md) · [Português (Brasil)](../pt-BR/ARCHITECTURE.md) · **Español** · [Decisiones →](DECISIONS.md)
 
 El mismo contenido, más corto e ilustrado, está en la app en
 [lab.esdras.tech/ledgerly/docs](https://lab.esdras.tech/ledgerly/docs).
@@ -189,3 +191,11 @@ Las Vercel Functions pueden pausarse o reciclarse entre peticiones, así que la 
 pool propio (`NullPool`). Se conecta por el endpoint con pooling de Neon (PgBouncer), que hace el
 pooling del lado de la base. Los prepared statements automáticos de psycopg están apagados porque
 no se llevan bien con el modo de transacción de PgBouncer.
+
+---
+
+<p align="center">
+  <a href="../../README.es.md">← Volver al README</a> ·
+  <a href="DECISIONS.md">Siguiente: Decisiones →</a> ·
+  <a href="#top">↑ Volver arriba</a>
+</p>
