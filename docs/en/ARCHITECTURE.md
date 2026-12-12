@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Architecture
 
-**English** · [Português (Brasil)](../pt-BR/ARCHITECTURE.md) · [Español](../es/ARCHITECTURE.md)
+[← README](../../README.md) · **English** · [Português (Brasil)](../pt-BR/ARCHITECTURE.md) · [Español](../es/ARCHITECTURE.md) · [Decisions →](DECISIONS.md)
 
 The same content, shorter and illustrated, is in the app at
 [lab.esdras.tech/ledgerly/docs](https://lab.esdras.tech/ledgerly/docs).
@@ -186,3 +188,11 @@ Vercel Functions can be paused or recycled between requests, so the API keeps no
 (`NullPool`). It connects through Neon's pooled endpoint (PgBouncer), which does the pooling on
 the database side. Automatic prepared statements are off in psycopg because they don't mix with
 PgBouncer's transaction mode.
+
+---
+
+<p align="center">
+  <a href="../../README.md">← Back to README</a> ·
+  <a href="DECISIONS.md">Next: Decisions →</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>

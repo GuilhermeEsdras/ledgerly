@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Princípios de engenharia
 
-[English](../en/ENGINEERING-PRINCIPLES.md) · **Português (Brasil)** · [Español](../es/ENGINEERING-PRINCIPLES.md)
+[← Decisões](DECISIONS.md) · [English](../en/ENGINEERING-PRINCIPLES.md) · **Português (Brasil)** · [Español](../es/ENGINEERING-PRINCIPLES.md) · [Deploy →](../DEPLOY.md)
 
 Nomes que soam acadêmicos para hábitos que economizam tempo de verdade. Cada princípio abaixo
 aponta para o arquivo onde dá para vê-lo funcionando. Uma versão mais curta e ilustrada está no
@@ -240,3 +242,11 @@ flowchart LR
 
 > O Ledgerly é um projeto de portfólio com dinheiro de demonstração. As técnicas são reais; os
 > números de escala não foram medidos aqui.
+
+---
+
+<p align="center">
+  <a href="DECISIONS.md">← Anterior: Decisões</a> ·
+  <a href="../DEPLOY.md">Próximo: Deploy →</a> ·
+  <a href="#top">↑ Voltar ao topo</a>
+</p>

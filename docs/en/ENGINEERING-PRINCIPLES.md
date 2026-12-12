@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Engineering principles
 
-**English** · [Português (Brasil)](../pt-BR/ENGINEERING-PRINCIPLES.md) · [Español](../es/ENGINEERING-PRINCIPLES.md)
+[← Decisions](DECISIONS.md) · **English** · [Português (Brasil)](../pt-BR/ENGINEERING-PRINCIPLES.md) · [Español](../es/ENGINEERING-PRINCIPLES.md) · [Deploy →](../DEPLOY.md)
 
 Names that sound academic for habits that save real time. Every principle below points to the
 file where you can see it working. A shorter, illustrated version is in the app at
@@ -230,3 +232,11 @@ flowchart LR
 
 > Ledgerly is a portfolio project with demo money. The techniques are real; the scale numbers are
 > not measured here.
+
+---
+
+<p align="center">
+  <a href="DECISIONS.md">← Previous: Decisions</a> ·
+  <a href="../DEPLOY.md">Next: Deploy →</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>

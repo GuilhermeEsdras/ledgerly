@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Decisiones
 
-[English](../en/DECISIONS.md) · [Português (Brasil)](../pt-BR/DECISIONS.md) · **Español**
+[← Arquitectura](ARCHITECTURE.md) · [English](../en/DECISIONS.md) · [Português (Brasil)](../pt-BR/DECISIONS.md) · **Español** · [Principios →](ENGINEERING-PRINCIPLES.md)
 
 Registros breves de las principales decisiones técnicas: el contexto, la decisión y lo que se
 cede a cambio. Los comentarios del código apuntan aquí por número (por ejemplo
@@ -208,3 +210,11 @@ cede a cambio. Los comentarios del código apuntan aquí por número (por ejempl
 - **Concesión:** el saldo guardado sigue siendo la fuente de las lecturas y de la regla
   `CHECK >= 0`; es una proyección del diario mantenida en la misma transacción, no un cálculo
   en cada lectura. Cada escritura inserta dos filas más. El contrato de la API no cambia.
+
+---
+
+<p align="center">
+  <a href="ARCHITECTURE.md">← Anterior: Arquitectura</a> ·
+  <a href="ENGINEERING-PRINCIPLES.md">Siguiente: Principios →</a> ·
+  <a href="#top">↑ Volver arriba</a>
+</p>

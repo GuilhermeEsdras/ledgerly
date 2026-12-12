@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Decisions
 
-**English** · [Português (Brasil)](../pt-BR/DECISIONS.md) · [Español](../es/DECISIONS.md)
+[← Architecture](ARCHITECTURE.md) · **English** · [Português (Brasil)](../pt-BR/DECISIONS.md) · [Español](../es/DECISIONS.md) · [Engineering principles →](ENGINEERING-PRINCIPLES.md)
 
 Short records of the main technical choices: the context, the decision and its trade-offs. Code
 comments point here by number (for example `docs/en/DECISIONS.md #2`), so numbers never change.
@@ -200,3 +202,11 @@ comments point here by number (for example `docs/en/DECISIONS.md #2`), so number
 - **Trade-off:** the stored balance stays the source for reads and the `CHECK >= 0` guard, so
   it is a cached projection of the ledger, kept in the same transaction, rather than computed
   on every read. Each write inserts two more rows. The API contract doesn't change.
+
+---
+
+<p align="center">
+  <a href="ARCHITECTURE.md">← Previous: Architecture</a> ·
+  <a href="ENGINEERING-PRINCIPLES.md">Next: Engineering principles →</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>

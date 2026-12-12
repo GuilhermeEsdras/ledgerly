@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # Decisões
 
-[English](../en/DECISIONS.md) · **Português (Brasil)** · [Español](../es/DECISIONS.md)
+[← Arquitetura](ARCHITECTURE.md) · [English](../en/DECISIONS.md) · **Português (Brasil)** · [Español](../es/DECISIONS.md) · [Princípios →](ENGINEERING-PRINCIPLES.md)
 
 Registros curtos das principais escolhas técnicas: o contexto, a decisão e o que se troca por ela.
 Comentários no código apontam para cá pelo número (por exemplo `docs/en/DECISIONS.md #2`), então
@@ -200,3 +202,11 @@ os números nunca mudam.
 - **Concessão:** o saldo gravado continua sendo a fonte das leituras e da trava `CHECK >= 0`;
   é uma projeção do diário mantida na mesma transação, não um cálculo a cada leitura. Cada
   escrita insere duas linhas a mais. O contrato da API não muda.
+
+---
+
+<p align="center">
+  <a href="ARCHITECTURE.md">← Anterior: Arquitetura</a> ·
+  <a href="ENGINEERING-PRINCIPLES.md">Próximo: Princípios →</a> ·
+  <a href="#top">↑ Voltar ao topo</a>
+</p>
