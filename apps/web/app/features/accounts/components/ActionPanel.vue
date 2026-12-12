@@ -12,7 +12,7 @@ const emit = defineEmits<{ completed: [action: CompletedAction] }>()
 const api = useLedgerlyApi()
 const { accounts: myAccounts } = useMyAccounts()
 const { show } = useToasts()
-const { t, money, describeError } = useI18n()
+const { t, money, describeError, decimalSeparator } = useI18n()
 
 const TABS = [
   { kind: 'deposit', label: 'actions.deposit' },
@@ -40,7 +40,11 @@ watch([kind, amountText, description, destination, otherDestination], () => {
 })
 
 const recipients = computed(() => myAccounts.value.filter((item) => item.id !== props.accountId))
-const amountCents = computed(() => parseAmountToCents(amountText.value))
+const amountCents = computed(() => parseAmountToCents(amountText.value, decimalSeparator.value))
+/** A quick amount, typed the way the current language writes it ("10.00" or "10,00"). */
+function typed(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', decimalSeparator.value)
+}
 const toAccountId = computed(() =>
   destination.value === 'other' ? otherDestination.value.trim() : destination.value,
 )
@@ -163,7 +167,7 @@ async function submit() {
             class="input num"
             inputmode="decimal"
             autocomplete="off"
-            placeholder="0.00"
+            :placeholder="typed(0)"
             :aria-invalid="touched && !!amountError"
             aria-describedby="amount-error"
           >
@@ -174,7 +178,7 @@ async function submit() {
             :key="cents"
             type="button"
             class="btn btn-sm"
-            @click="amountText = (cents / 100).toFixed(2)"
+            @click="amountText = typed(cents)"
           >
             {{ money(cents) }}
           </button>

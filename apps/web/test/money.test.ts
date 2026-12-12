@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCents, parseAmountToCents } from '../app/utils/money'
+import { decimalSeparatorOf, formatCents, parseAmountToCents } from '../app/utils/money'
 
 describe('formatCents', () => {
   it('formats cents as currency', () => {
@@ -41,4 +41,30 @@ describe('parseAmountToCents', () => {
       expect(parseAmountToCents(input)).toBeNull()
     },
   )
+
+  describe('with a comma as the decimal point (pt-BR, es)', () => {
+    it.each([
+      ['12,50', 1250],
+      ['1.000', 100000],
+      ['1.234,56', 123456],
+      ['R$ 1.500,00', 150000],
+      ['12.5', 1250],
+      ['1,234.56', 123456],
+      ['1.234.567', 123456700],
+    ])('parses %s as %i cents', (input, cents) => {
+      expect(parseAmountToCents(input, ',')).toBe(cents)
+    })
+
+    it.each(['1,234', '1.234.56', '1.23.456', '12,'])('rejects %j', (input) => {
+      expect(parseAmountToCents(input, ',')).toBeNull()
+    })
+  })
+})
+
+describe('decimalSeparatorOf', () => {
+  it('reads the decimal point of each language', () => {
+    expect(decimalSeparatorOf('en-US')).toBe('.')
+    expect(decimalSeparatorOf('pt-BR')).toBe(',')
+    expect(decimalSeparatorOf('es')).toBe(',')
+  })
 })
