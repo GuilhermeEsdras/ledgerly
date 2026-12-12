@@ -5,7 +5,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&amp;lang=en">
       <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=light&amp;lang=en">
-      <img src="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&amp;lang=en" alt="Ledgerly: every cent accounted for, even under pressure. A double-entry digital wallet built with Nuxt, FastAPI and PostgreSQL." width="100%">
+      <img src="https://lab.esdras.tech/ledgerly/api/svg/cover?theme=dark&amp;lang=en" alt="Ledgerly: every cent accounted for, even under pressure. A double-entry ledger API built with Nuxt, FastAPI and PostgreSQL." width="100%">
     </picture>
   </a>
 </p>
@@ -49,43 +49,42 @@
 
 # Ledgerly
 
-An open-source **ledger API** for the balances in your product: prepaid credits, wallets, seller payouts, reward points. Ledgerly records who has how much, and why; the money itself stays with your bank or payment provider. What it gets right is what balance code usually gets wrong: **integer cents**, **double-entry bookkeeping**, **database row locking (`SELECT ... FOR UPDATE`)**, and **idempotent writes (`Idempotency-Key`)**, in a **4-ring Clean Architecture** API whose rules execute without a web framework or database.
+An open-source **ledger API** for the balances in your product: prepaid credits, wallets, seller payouts, reward points. Ledgerly records who has how much, and why; the money itself stays with your bank or payment provider. What it gets right is what balance code usually gets wrong: **integer cents**, **double-entry bookkeeping**, **database row locking (`SELECT ... FOR UPDATE`)** and **idempotent writes (`Idempotency-Key`)**, in a **Clean Architecture** API whose rules run without a web framework or a database.
 
 > [!NOTE]
 > Early stage. Today the API speaks accounts, deposits, withdrawals and transfers in USD; API keys, multi-currency, multi-leg entries, holds and webhooks are next (see the [Roadmap](docs/ROADMAP.md)). The live playground uses demo money only, has no sign-in yet (an account's link is its key), deletes demo accounts after 48 hours and limits writes to protect free-tier infrastructure.
 
 ## Table of Contents
 
-- [What you can test live](#-what-you-can-test-live)
+- [What you can try](#-what-you-can-try)
 - [Why these guarantees matter](#-why-these-guarantees-matter)
 - [How the pieces fit together](#-how-the-pieces-fit-together)
-- [How the live SVG works](#-how-the-live-svg-works)
-- [Stack & quality gates](#-stack--quality-gates)
+- [Stack & quality checks](#-stack--quality-checks)
 - [Repository layout](#-repository-layout)
 - [Running locally](#-running-locally)
 - [Connected documentation](#-connected-documentation)
 - [License & security](#-license--security)
 
-## ✨ What you can test live
+## ✨ What you can try
 
-| Feature | What happens in practice |
+| | |
 |---|---|
-| 🏦 **Accounts** | Open accounts or generate two seeded demo accounts in one click, rendered as interactive 3D-tilting cards. |
-| 💸 **Money movements** | Deposit, withdraw, and transfer with domain validation, optimistic feedback, and structured error handling. |
-| 📒 **Double-entry statement** | Every movement writes balanced debit/credit postings (`Σ = 0`) and returns a cursor-paginated statement grouped by day. |
-| 🔁 **Idempotent replay** | Re-send the last request with the same `Idempotency-Key`: the API returns the stored response (`Idempotent-Replayed: true`) without touching balances. |
-| 🏁 **Concurrency race** | Trigger two full-balance withdrawals simultaneously: `FOR UPDATE` serializes access so one succeeds and the second returns `409 insufficient_funds`. |
-| 🔎 **Under the hood** | Live request inspector showing HTTP method, path, status code, latency, and idempotency key for every action. |
-| 📐 **Engineering docs** | [`/ledgerly/docs`](https://lab.esdras.tech/ledgerly/docs): interactive walkthrough of the 4 rings, step-by-step transaction flow, SOLID examples, and scaling path. |
-| 🌐 **Multilingual UI** | English, Brazilian Portuguese, and Spanish across UI, error messages, documentation, and dynamic SVG banners. |
+| 🏦 **Accounts** | Open accounts or create two seeded demo accounts in one click. Each one is a bank card that tilts under the pointer. |
+| 💸 **Money movements** | Deposit, withdraw and transfer, with domain validation, loading and error states. |
+| 📒 **Double-entry statement** | Every movement writes balanced debit/credit postings (`Σ = 0`) and returns a statement grouped by day, paged by cursor. |
+| 🔁 **Replay** | Send the last operation again with the same `Idempotency-Key`: the API returns its first answer (`Idempotent-Replayed: true`) and the balance doesn't move. |
+| 🏁 **Race** | Fire two withdrawals of the whole balance at the same moment: `FOR UPDATE` lets one through and returns `409 insufficient_funds` for the second. |
+| 🔎 **Under the hood** | Every request the page makes, with HTTP method, path, status, latency and idempotency key. |
+| 📐 **Engineering docs** | [`/ledgerly/docs`](https://lab.esdras.tech/ledgerly/docs): the four rings, a deposit step by step, SOLID with real files, the stack and how it scales. |
+| 🌐 **Three languages** | English, Brazilian Portuguese and Spanish across the UI, error messages, documentation and live banners. |
 
 ## 🛡️ Why these guarantees matter
 
-- **Integer cents (`Money`)**: Floating-point math accumulates rounding drift (`0.1 + 0.2 != 0.3`). Every amount is stored and transported as an integer number of cents.
-- **Double-entry journal + deferred check**: Every write records balanced postings in `journal_entries` and `postings` verified by a PostgreSQL deferred constraint trigger at commit.
+- **Integer cents (`Money`)**: Floating-point math can't represent `0.10` exactly and accumulates rounding drift. Every amount stays an integer number of cents from the database to the screen.
+- **Double-entry journal**: Every write records balanced postings in `journal_entries` and `postings`, checked by a PostgreSQL deferred constraint trigger at commit.
 - **Deadlock-free row locks**: Withdrawals and transfers lock target rows with `SELECT ... FOR UPDATE`, always ordering account UUIDs deterministically during transfers.
-- **Single-origin proxy**: The browser calls `/ledgerly/api/*` on `lab.esdras.tech` directly, avoiding CORS complexity and preflight latency.
-- **OpenAPI as SSOT**: Python schemas export `openapi.json`, from which the Nuxt client generates strict TypeScript types and shared validation limits (`pnpm gen:api`).
+- **One origin**: The browser calls `/ledgerly/api/*` on `lab.esdras.tech` directly, so there is no CORS or preflight overhead.
+- **OpenAPI as SSOT**: The API exports `openapi.json`, and the front end generates strict TypeScript types and shared validation limits from it (`pnpm gen:api`).
 
 ## 🧱 How the pieces fit together
 
@@ -97,7 +96,7 @@ flowchart LR
   A -->|SQLAlchemy + psycopg| D[(PostgreSQL 17<br/>Neon · São Paulo)]
 ```
 
-Inside `apps/api`, dependencies point strictly inward across four rings (`domain -> application <- infrastructure / interfaces/http`):
+Inside `apps/api`, dependencies point inwards only across four rings (`domain -> application <- infrastructure / interfaces/http`):
 
 ```mermaid
 flowchart LR
@@ -106,26 +105,29 @@ flowchart LR
   AP --> D[domain<br/>Money · Account · JournalEntry]
 ```
 
-Deep dive in [Architecture](docs/en/ARCHITECTURE.md) and [Decisions](docs/en/DECISIONS.md).
+More in [Architecture](docs/en/ARCHITECTURE.md) and [Decisions](docs/en/DECISIONS.md).
 
-## 🎨 How the live SVG works
+<details>
+<summary>How the live cover and badges work</summary>
 
-The animated cover banner and status badges at the top of this README are generated on demand by FastAPI with **zero JavaScript**:
+The cover banner and status badges at the top are rendered on demand by FastAPI, with no JavaScript:
 
-1. **Isolated HTTP layer**: Dedicated endpoints (`/svg/cover`, `/svg/badge/status`, `/svg/badge/invariants`) live strictly in `interfaces/http` and are marked `include_in_schema=False`, keeping `openapi.json` and frontend generated types clean.
-2. **Fast real-time probe**: A lightweight infrastructure probe checks API readiness and runs `SELECT 1` on PostgreSQL with a short timeout (`1.5s`), falling back gracefully (`warming` / `degraded`) on cold starts or outages.
-3. **Pure SVG + CSS `@keyframes`**: Animations use CSS `@keyframes` and respect `prefers-reduced-motion`, containing zero `<script>` tags so GitHub's `camo` image proxy serves them safely.
-4. **Short-lived caching & theme switching**: Responses return `Content-Type: image/svg+xml; charset=utf-8`, `X-Content-Type-Options: nosniff`, and `Cache-Control: public, max-age=30, s-maxage=30, stale-while-revalidate=60`, while Markdown `<picture>` + `prefers-color-scheme` automatically serves `dark` or `light`.
+- The routes (`/svg/cover`, `/svg/badge/status`, `/svg/badge/invariants`) live in `interfaces/http` with `include_in_schema=False`, so they stay out of `openapi.json` and the generated frontend types.
+- Each request runs a quick `SELECT 1` check on PostgreSQL with a `1.5s` timeout. If the database is waking up or unreachable, the SVG falls back to a warming or degraded state instead of timing out.
+- The markup is plain SVG animated with CSS `@keyframes` (respecting `prefers-reduced-motion`) and no `<script>` tags, so GitHub's `camo` image proxy serves it safely.
+- Responses carry `Content-Type: image/svg+xml; charset=utf-8`, `X-Content-Type-Options: nosniff`, and a 30-second cache header (`Cache-Control: public, max-age=30, s-maxage=30, stale-while-revalidate=60`).
 
-## 🛠️ Stack & quality gates
+</details>
 
-| Layer | Technologies & Gates |
+## 🛠️ Stack & quality checks
+
+| Layer | Tech & checks |
 |---|---|
 | **Front end** | Nuxt 4, Vue 3, TypeScript, ESLint, `vue-tsc`, Vitest, Unicorn Studio (WebGL background) |
 | **API** | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic, Ruff, pytest (unit + real Postgres integration) |
 | **Database** | PostgreSQL 17 (Neon in production, Docker Compose locally) |
 | **Contract** | `scripts.export_openapi` → `openapi.json` → `pnpm gen:api` (`app/types/`) |
-| **CI & Security** | Unified `ci-ok` gate with path filtering, SHA-pinned Actions, minimal `permissions`, Dependabot v2, private advisories (`SECURITY.md`) |
+| **CI & security** | Unified `ci-ok` gate with path filtering, SHA-pinned Actions, minimal `permissions`, Dependabot v2, private advisories (`SECURITY.md`) |
 | **Hosting** | Vercel (Web + API Function in `gru1`), served under `lab.esdras.tech/ledgerly` |
 
 ## 📁 Repository layout
@@ -134,22 +136,22 @@ The animated cover banner and status badges at the top of this README are genera
 ledgerly/
 ├─ apps/
 │  ├─ api/                FastAPI 4-ring Clean Architecture (apps/api/README.md)
-│  └─ web/                Nuxt 4 feature-sliced frontend (apps/web/README.md)
+│  └─ web/                Nuxt 4 organized by feature (apps/web/README.md)
 ├─ docs/
 │  ├─ en/ pt-BR/ es/      Architecture, Decisions, Engineering Principles
 │  ├─ DEPLOY.md           Vercel, Neon, and lab.esdras.tech proxy setup
-│  └─ ROADMAP.md          Delivered milestones and next iterations
+│  └─ ROADMAP.md          What is done and what comes next
 ├─ .github/
 │  ├─ workflows/          ci.yml (ci-ok gate) + reusable api.yml and web.yml
 │  └─ dependabot.yml      Weekly grouped dependency updates
 ├─ docker-compose.yml     Local PostgreSQL 17 + optional API container
-├─ Makefile               Developer shortcuts (`make help`)
+├─ Makefile               Common tasks (`make help`)
 └─ SECURITY.md            Private vulnerability reporting policy
 ```
 
 ## 🚀 Running locally
 
-Requirements: [uv](https://docs.astral.sh/uv/), Node.js 24 (22+), `pnpm`, and Docker.
+Requirements: [uv](https://docs.astral.sh/uv/), Node.js 24 (22+), `pnpm` and Docker.
 
 ```bash
 make install        # install API and Web dependencies
@@ -160,24 +162,24 @@ make dev-api        # FastAPI on http://localhost:8000/ledgerly/api/docs
 make dev-web        # Nuxt 4 on http://localhost:3000/ledgerly/
 ```
 
-Run all lint, typecheck, and test checks with `make check`. When API routes or limits change, run `make openapi` to keep `openapi.json` and `apps/web/app/types/` synchronized.
+Run everything CI runs with `make check`. After changing an API route, schema or limit, run `make openapi` to refresh `openapi.json` and `apps/web/app/types/`.
 
 ## 📚 Connected documentation
 
-| Document | Scope |
+| Document | What's inside |
 |---|---|
 | [API README](apps/api/README.md) | Endpoints (including SVG routes), commands, 4-ring layout, settings |
 | [Web README](apps/web/README.md) | Feature folders, i18n, generated types, typography, motion tokens |
 | [Architecture](docs/en/ARCHITECTURE.md) | System diagram, withdrawal flow, error shape, serverless DB pooling |
-| [Decisions](docs/en/DECISIONS.md) | ADRs covering integer cents, row locks, idempotency, double-entry ledger |
-| [Engineering Principles](docs/en/ENGINEERING-PRINCIPLES.md) | SSOT, DRY, KISS, YAGNI, SOLID mapped to real files, scaling notes |
+| [Decisions](docs/en/DECISIONS.md) | Integer cents, row locks, idempotency, double-entry ledger |
+| [Engineering Principles](docs/en/ENGINEERING-PRINCIPLES.md) | SSOT, DRY, KISS, YAGNI, SOLID with real files, scaling notes |
 | [Deploy Guide](docs/DEPLOY.md) | Production setup on Neon, Vercel, and `lab.esdras.tech` |
-| [Roadmap](docs/ROADMAP.md) | Completed milestones and planned evolutions |
+| [Roadmap](docs/ROADMAP.md) | What is done and what comes next |
 
 ## 📄 License & security
 
-- **License:** [MIT](LICENSE) · Crafted by [Guilherme Esdras](https://developer.esdras.tech)
-- **Security:** Please report vulnerabilities privately through [GitHub Security Advisories](SECURITY.md).
+- **License:** [MIT](LICENSE) · Made by [Guilherme Esdras](https://developer.esdras.tech)
+- **Security:** Report vulnerabilities privately through [GitHub Security Advisories](SECURITY.md).
 
 ---
 
