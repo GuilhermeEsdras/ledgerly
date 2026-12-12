@@ -75,20 +75,60 @@
 - [x] Journal entries and postings for every write, balanced at commit by the database
 - [x] Reconciliation of stored balances against the journal (DECISIONS #14)
 
-### 0.5: CI hardening, dynamic SVG & multilingual docs
+### 0.5: an open-source ledger API, CI hardening & live SVG docs
 
+- [x] Home page rewritten for developers: what Ledgerly is for, a real request sent twice with
+      the same `Idempotency-Key`, use cases that work with today's API, the playground, open source
+- [x] One click from the hero into two demo accounts with history
+- [x] Amounts typed the way each language writes them (`1.234,56` in Portuguese and Spanish)
+- [x] READMEs describe the product, and what it does not do yet
 - [x] Unified `ci-ok` gate with path filtering, SHA-pinned Actions, Dependabot v2, and `SECURITY.md`
 - [x] Animated pure-SVG cover & live status badges (`GET /svg/cover`, `GET /svg/badge/status`,
       `GET /svg/badge/invariants`) with `en`, `pt-BR`, `es` and dark/light themes
 - [x] Interlinked multilingual READMEs with `<picture>` dark/light theme adaptation
 
-## Later
+## Next: from playground to product
 
-- [ ] Sign-up/sign-in with JWT, one demo account per visitor
-- [ ] Per-user write limits, once there is sign-in (today: per IP at the firewall, global cap)
-- [ ] Component tests and end-to-end tests with Playwright
-- [ ] Transactional outbox and a queue for notifications (see
+The money stays with the customer's bank or payment provider: Ledgerly records balances and why
+they changed. That keeps it software, not a payment institution.
+
+### 0.6: tenants and API keys
+
+- [ ] Workspaces (tenants); every account belongs to one
+- [ ] API keys per workspace, stored as hashes, with sandbox and live modes
+- [ ] Write limits per workspace instead of the global cap (today: per IP at the firewall, plus
+      a global cap that one visitor can exhaust for everyone)
+- [ ] Keep the public playground as a sandbox workspace, purged after 48 hours; nothing else is
+      purged
+
+### 0.7: a richer ledger
+
+- [ ] An asset per account (`USD`, `BRL`, `credits`, `points`), with its own number of decimals
+- [ ] Transactions with any number of postings, balanced per asset (`POST /v1/transactions`)
+- [ ] Accounts that may go negative (liabilities, the platform's own accounts)
+- [ ] Holds: reserve, then capture or void
+- [ ] Balance at any point in time; searchable metadata on transactions
+
+### 0.8: integration
+
+- [ ] Webhooks through a transactional outbox (see
       [Engineering principles](en/ENGINEERING-PRINCIPLES.md#from-a-demo-to-millions))
+- [ ] TypeScript and Python SDKs generated from the OpenAPI schema
+- [ ] A Docker image and a guide to self-host
+- [ ] Guides: modelling prepaid credits, a marketplace, reward points
+
+### 0.9: operating it for others
+
+- [ ] A dashboard: transaction explorer, balances, API keys, webhook deliveries
+- [ ] Error tracking and product analytics (playground → first API key → first 100 transactions)
+- [ ] Component tests and end-to-end tests with Playwright
+- [ ] Hosting on a plan that allows commercial use (Vercel Hobby doesn't); backups and uptime
+      monitoring
+- [ ] Terms of use, privacy policy (LGPD), account deletion
+
+### Smaller
+
+- [ ] New social/OG preview image aligned with the ledger API pitch
 
 ---
 

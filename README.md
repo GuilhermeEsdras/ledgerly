@@ -49,10 +49,10 @@
 
 # Ledgerly
 
-A digital wallet built to demonstrate what actually keeps financial software trustworthy under real traffic: **exact integer-cent accounting**, **double-entry bookkeeping**, **database row locking (`SELECT ... FOR UPDATE`)**, **idempotent writes (`Idempotency-Key`)**, and a **4-ring Clean Architecture** whose business rules execute without a web framework or database.
+An open-source **ledger API** for the balances in your product: prepaid credits, wallets, seller payouts, reward points. Ledgerly records who has how much, and why; the money itself stays with your bank or payment provider. What it gets right is what balance code usually gets wrong: **integer cents**, **double-entry bookkeeping**, **database row locking (`SELECT ... FOR UPDATE`)**, and **idempotent writes (`Idempotency-Key`)**, in a **4-ring Clean Architecture** API whose rules execute without a web framework or database.
 
 > [!NOTE]
-> Portfolio application using demo money only. There is no user login yet: an account's URL is its key. Demo accounts expire after 48 hours, and write operations are rate-limited to protect free-tier infrastructure.
+> Early stage. Today the API speaks accounts, deposits, withdrawals and transfers in USD; API keys, multi-currency, multi-leg entries, holds and webhooks are next (see the [Roadmap](docs/ROADMAP.md)). The live playground uses demo money only, has no sign-in yet (an account's link is its key), deletes demo accounts after 48 hours and limits writes to protect free-tier infrastructure.
 
 ## Table of Contents
 
