@@ -14,7 +14,9 @@ const { t, locale, setLocale } = useI18n()
 
     <div class="right">
       <nav class="nav" :aria-label="t('nav.main')">
-        <NuxtLink to="/" class="nav-link">{{ t('nav.accounts') }}</NuxtLink>
+        <NuxtLink :to="{ path: '/', hash: '#playground' }" class="nav-link">
+          {{ t('nav.accounts') }}
+        </NuxtLink>
         <NuxtLink to="/docs" class="nav-link">{{ t('nav.docs') }}</NuxtLink>
         <a :href="docsUrl" class="nav-link" target="_blank" rel="noopener">{{ t('nav.apiDocs') }}</a>
         <a
