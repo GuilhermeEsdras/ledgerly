@@ -30,6 +30,9 @@ def test_svg_cover_live_against_postgres(
     assert expected_text in response.text
     root = ET.fromstring(response.text)
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
+    assert root.attrib["viewBox"] == "0 0 1200 420"
+    assert root.attrib["width"] == "1200"
+    assert root.attrib["height"] == "420"
 
 
 @pytest.mark.parametrize("path", ["/svg/badge/status", "/svg/badge/invariants"])
@@ -43,3 +46,4 @@ def test_svg_badges_live_against_postgres(client: TestClient, path: str) -> None
     assert "<script" not in response.text.lower()
     root = ET.fromstring(response.text)
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
+    assert root.attrib["height"] == "20"
