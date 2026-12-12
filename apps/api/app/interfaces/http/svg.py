@@ -121,7 +121,7 @@ _PALETTES: dict[Theme, _Palette] = {
 
 _COPY: dict[Lang, _Copy] = {
     "en": _Copy(
-        title="Ledgerly — Live API and PostgreSQL status cover",
+        title="Ledgerly: Live API and PostgreSQL status cover",
         eyebrow="DOUBLE-ENTRY DIGITAL WALLET",
         headline_1="Every cent accounted for,",
         headline_2="even under pressure.",
@@ -143,7 +143,7 @@ _COPY: dict[Lang, _Copy] = {
         chips=("int cents", "FOR UPDATE", "Idempotency-Key", "Clean Arch"),
     ),
     "pt-BR": _Copy(
-        title="Ledgerly — Capa dinâmica com status da API e PostgreSQL",
+        title="Ledgerly: Capa dinâmica com status da API e PostgreSQL",
         eyebrow="CARTEIRA DIGITAL EM PARTIDA DOBRADA",
         headline_1="Cada centavo no lugar,",
         headline_2="mesmo sob pressão.",
@@ -165,7 +165,7 @@ _COPY: dict[Lang, _Copy] = {
         chips=("centavos int", "FOR UPDATE", "Idempotency-Key", "Clean Arch"),
     ),
     "es": _Copy(
-        title="Ledgerly — Portada dinámica con estado de API y PostgreSQL",
+        title="Ledgerly: Portada dinámica con estado de API y PostgreSQL",
         eyebrow="BILLETERA DIGITAL EN PARTIDA DOBLE",
         headline_1="Cada centavo en su lugar,",
         headline_2="incluso bajo presión.",
@@ -223,16 +223,16 @@ def _estimate_width(text: str, *, px_per_char: float = 6.7, pad: int = 18) -> in
 
 def _render_chips(chips: tuple[str, str, str, str], p: _Palette) -> str:
     parts: list[str] = []
-    x = 56
+    x = 64
     for idx, label in enumerate(chips):
         width = _estimate_width(label, px_per_char=7.1, pad=22)
         delay = f"{idx * 120}ms"
         escaped = escape(label)
         parts.append(
             f'<g class="fade-in" style="animation-delay:{delay}">'
-            f'<rect x="{x}" y="276" width="{width}" height="28" rx="8" '
+            f'<rect x="{x}" y="334" width="{width}" height="32" rx="9" '
             f'fill="{p.chip_bg}" stroke="{p.chip_border}"/>'
-            f'<text x="{x + width / 2:.1f}" y="294" text-anchor="middle" '
+            f'<text x="{x + width / 2:.1f}" y="354" text-anchor="middle" '
             f'font-family="{_FONT_MONO}" font-size="11.5" font-weight="600" '
             f'fill="{p.violet_soft}">{escaped}</text></g>'
         )
@@ -254,9 +254,9 @@ def render_cover_svg(snapshot: SystemSnapshot, *, theme: Theme = "dark", lang: L
     title_text = escape(c.title)
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 1200 360"
+     viewBox="0 0 1200 420"
      width="1200"
-     height="360"
+     height="420"
      role="img"
      aria-label="{title_text}">
   <title>{title_text}</title>
@@ -310,27 +310,27 @@ def render_cover_svg(snapshot: SystemSnapshot, *, theme: Theme = "dark", lang: L
     }}
   </style>
 
-  <rect width="1200" height="360" rx="20" fill="url(#bgGrad)"/>
-  <rect width="1200" height="360" rx="20" fill="url(#grid)" opacity="0.65"/>
-  <rect width="1200" height="360" rx="20" fill="url(#glowViolet)"/>
-  <rect width="1200" height="360" rx="20" fill="url(#glowSky)"/>
-  <rect x="1" y="1" width="1198" height="358" rx="19"
-        fill="none" stroke="{p.card_border}" stroke-width="1.5"/>
+  <rect width="1200" height="420" rx="24" fill="url(#bgGrad)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#grid)" opacity="0.65"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glowViolet)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glowSky)"/>
+  <rect x="0.5" y="0.5" width="1199" height="419" rx="23.5"
+        fill="none" stroke="{p.card_border}" stroke-width="1"/>
 
-  <g transform="translate(56, 46)">
-    <rect width="42" height="42" rx="11" fill="url(#markGrad)"/>
-    <path d="M13 10v22h16" fill="none" stroke="#fff" stroke-width="3.8"
+  <g transform="translate(64, 48)">
+    <rect width="44" height="44" rx="11" fill="url(#markGrad)"/>
+    <path d="M14 11v22h16" fill="none" stroke="#fff" stroke-width="3.8"
           stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M20 17h10M20 24.5h6" fill="none" stroke="#fff" stroke-opacity="0.74"
+    <path d="M21 18h10M21 25.5h6" fill="none" stroke="#fff" stroke-opacity="0.74"
           stroke-width="3.2" stroke-linecap="round"/>
-    <text x="56" y="21" font-family="{_FONT_SANS}" font-size="18"
+    <text x="58" y="21" font-family="{_FONT_SANS}" font-size="18.5"
           font-weight="700" fill="{p.text}" letter-spacing="-0.3">Ledgerly</text>
-    <text x="56" y="38" font-family="{_FONT_MONO}" font-size="11"
+    <text x="58" y="39" font-family="{_FONT_MONO}" font-size="11"
           font-weight="600" fill="{p.violet_soft}"
           letter-spacing="0.8">{escape(c.eyebrow)}</text>
   </g>
 
-  <g transform="translate({668 - pill_width}, 52)">
+  <g transform="translate({668 - pill_width}, 54)">
     <rect width="{pill_width}" height="28" rx="14"
           fill="{p.chip_bg}" stroke="{p.chip_border}"/>
     <circle class="pulse-dot" cx="15" cy="14" r="4.5" fill="{status_color}"/>
@@ -338,72 +338,72 @@ def render_cover_svg(snapshot: SystemSnapshot, *, theme: Theme = "dark", lang: L
           font-weight="600" fill="{p.text}">{pill_text}</text>
   </g>
 
-  <text x="56" y="156" font-family="{_FONT_SANS}" font-size="40"
+  <text x="64" y="176" font-family="{_FONT_SANS}" font-size="44"
         font-weight="700" fill="{p.text}"
-        letter-spacing="-0.8">{escape(c.headline_1)}</text>
-  <text x="56" y="204" font-family="{_FONT_SANS}" font-size="40"
+        letter-spacing="-0.9">{escape(c.headline_1)}</text>
+  <text x="64" y="230" font-family="{_FONT_SANS}" font-size="44"
         font-weight="700" fill="{p.violet_soft}"
-        letter-spacing="-0.8">{escape(c.headline_2)}</text>
-  <text x="56" y="244" font-family="{_FONT_SANS}" font-size="15.5"
+        letter-spacing="-0.9">{escape(c.headline_2)}</text>
+  <text x="64" y="276" font-family="{_FONT_SANS}" font-size="16"
         font-weight="500" fill="{p.muted}">{escape(c.subtitle)}</text>
 
   {chips_svg}
 
-  <g transform="translate(700, 40)">
-    <rect width="452" height="280" rx="16" fill="{p.card_bg}"
+  <g transform="translate(696, 48)">
+    <rect width="452" height="324" rx="18" fill="{p.card_bg}"
           stroke="{p.card_border}" stroke-width="1.2"/>
-    <text x="24" y="34" font-family="{_FONT_MONO}" font-size="11"
+    <text x="24" y="36" font-family="{_FONT_MONO}" font-size="11"
           font-weight="700" fill="{p.muted}"
           letter-spacing="1.1">{escape(c.panel_label)}</text>
-    <rect x="332" y="18" width="96" height="22" rx="11"
+    <rect x="332" y="18" width="96" height="24" rx="12"
           fill="{p.inner_bg}" stroke="{p.inner_border}"/>
-    <circle class="pulse-dot" cx="345" cy="29" r="3.5" fill="{status_color}"/>
-    <text x="354" y="33" font-family="{_FONT_MONO}" font-size="10"
+    <circle class="pulse-dot" cx="345" cy="30" r="3.5" fill="{status_color}"/>
+    <text x="354" y="34" font-family="{_FONT_MONO}" font-size="10"
           font-weight="600" fill="{p.text}">{escape(c.probe_label)}</text>
 
-    <rect x="24" y="56" width="184" height="44" rx="10"
+    <rect x="24" y="64" width="184" height="50" rx="10"
           fill="{p.inner_bg}" stroke="{p.inner_border}"/>
-    <text x="116" y="75" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="116" y="85" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="11.5" font-weight="600" fill="{p.sky}">interfaces/http</text>
-    <text x="116" y="91" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="116" y="102" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="10" fill="{p.faint}">FastAPI · SVG · OpenAPI</text>
 
-    <rect x="244" y="56" width="184" height="44" rx="10"
+    <rect x="244" y="64" width="184" height="50" rx="10"
           fill="{p.inner_bg}" stroke="{p.inner_border}"/>
-    <text x="336" y="75" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="336" y="85" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="11.5" font-weight="600" fill="{p.sky}">infrastructure</text>
-    <text x="336" y="91" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="336" y="102" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="10" fill="{p.faint}">SQLAlchemy · NullPool</text>
 
-    <line class="flow-line" x1="116" y1="100" x2="180" y2="124"
+    <line class="flow-line" x1="116" y1="114" x2="180" y2="144"
           stroke="{p.violet}" stroke-width="1.8"/>
-    <line class="flow-line" x1="336" y1="100" x2="272" y2="124"
+    <line class="flow-line" x1="336" y1="114" x2="272" y2="144"
           stroke="{p.violet}" stroke-width="1.8"/>
 
-    <rect x="64" y="124" width="324" height="44" rx="10"
+    <rect x="64" y="144" width="324" height="50" rx="10"
           fill="{p.inner_bg}" stroke="{p.violet}" stroke-opacity="0.55"/>
-    <text x="226" y="143" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="226" y="165" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="12" font-weight="700" fill="{p.violet_soft}">application</text>
-    <text x="226" y="159" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="226" y="182" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="10" fill="{p.muted}">Use cases · UnitOfWork · Idempotency</text>
 
-    <line class="flow-line" x1="226" y1="168" x2="226" y2="188"
+    <line class="flow-line" x1="226" y1="194" x2="226" y2="220"
           stroke="{p.ok}" stroke-width="1.8"/>
 
-    <rect x="104" y="188" width="244" height="44" rx="10"
+    <rect x="104" y="220" width="244" height="50" rx="10"
           fill="{p.inner_bg}" stroke="{p.ok}" stroke-opacity="0.6"/>
-    <text x="226" y="207" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="226" y="241" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="12" font-weight="700" fill="{p.ok}">domain</text>
-    <text x="226" y="223" text-anchor="middle" font-family="{_FONT_MONO}"
+    <text x="226" y="258" text-anchor="middle" font-family="{_FONT_MONO}"
           font-size="10" fill="{p.muted}">Money · Account · Σ postings = 0</text>
 
-    <line x1="24" y1="246" x2="428" y2="246"
+    <line x1="24" y1="286" x2="428" y2="286"
           stroke="{p.card_border}" stroke-width="1"/>
-    <text x="24" y="266" font-family="{_FONT_MONO}" font-size="10.5"
+    <text x="24" y="308" font-family="{_FONT_MONO}" font-size="10.5"
           font-weight="600" fill="{p.ok}">{api_state_text}</text>
-    <text x="150" y="266" font-family="{_FONT_MONO}" font-size="10.5"
+    <text x="150" y="308" font-family="{_FONT_MONO}" font-size="10.5"
           font-weight="600" fill="{status_color}">{db_state_text}</text>
-    <text x="428" y="266" text-anchor="end" font-family="{_FONT_MONO}"
+    <text x="428" y="308" text-anchor="end" font-family="{_FONT_MONO}"
           font-size="10.5" font-weight="600" fill="{p.faint}">{version_text}</text>
   </g>
 </svg>

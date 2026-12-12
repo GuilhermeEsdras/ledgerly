@@ -90,7 +90,10 @@ def test_render_cover_svg_supports_themes_and_languages(
         api_version="0.3.0",
     )
     svg = render_cover_svg(snapshot, theme=theme, lang=lang)
-    _assert_valid_pure_svg(svg)
+    root = _assert_valid_pure_svg(svg)
+    assert root.attrib["viewBox"] == "0 0 1200 420"
+    assert root.attrib["width"] == "1200"
+    assert root.attrib["height"] == "420"
     assert expected_snippet in svg
     assert "14ms" in svg
     expected_bg = "#07080d" if theme == "dark" else "#f8fafc"
