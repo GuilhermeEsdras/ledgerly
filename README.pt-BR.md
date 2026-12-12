@@ -49,10 +49,10 @@
 
 # Ledgerly
 
-Uma carteira digital construída para provar na prática o que mantém um sistema financeiro confiável sob concorrência: **contabilidade em centavos inteiros**, **diário de partidas dobradas**, **bloqueio de linha no banco (`SELECT ... FOR UPDATE`)**, **escrita idempotente (`Idempotency-Key`)** e **Clean Architecture em 4 anéis**, com regras de negócio que rodam sem framework web nem banco de dados.
+Uma **API de ledger** open source para os saldos do seu produto: créditos pré-pagos, carteiras, repasses a vendedores, pontos de fidelidade. O Ledgerly registra quem tem quanto, e por quê; o dinheiro em si fica no seu banco ou PSP. Ele acerta o que código de saldo costuma errar: **contabilidade em centavos inteiros**, **diário de partidas dobradas**, **bloqueio de linha no banco (`SELECT ... FOR UPDATE`)** e **escrita idempotente (`Idempotency-Key`)**, numa API em **Clean Architecture em 4 anéis** cujas regras de negócio rodam sem framework web nem banco de dados.
 
 > [!NOTE]
-> Projeto de portfólio apenas com dinheiro de demonstração. Ainda não há login: o link da conta é a chave dela. Contas demo são removidas após 48 horas e as escritas possuem limite para proteger os planos gratuitos.
+> Estágio inicial. Hoje a API fala de contas, depósitos, saques e transferências em USD; chaves de API, várias moedas, lançamentos com várias pernas, reservas (holds) e webhooks vêm a seguir (veja o [Roadmap](docs/ROADMAP.md)). O playground no ar usa só dinheiro de demonstração, ainda não tem login (o link da conta é a chave dela), apaga contas demo após 48 horas e limita escritas para proteger os planos gratuitos.
 
 ## Índice
 

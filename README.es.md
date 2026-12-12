@@ -49,10 +49,10 @@
 
 # Ledgerly
 
-Una billetera digital pensada para demostrar qué mantiene confiable a un software financiero bajo concurrencia real: **contabilidad en centavos enteros**, **asientos de partida doble**, **bloqueo de fila (`SELECT ... FOR UPDATE`)**, **escrituras idempotentes (`Idempotency-Key`)** y **Clean Architecture en 4 anillos**, cuyas reglas de negocio corren sin framework web ni base de datos.
+Una **API de ledger** de código abierto para los saldos de tu producto: créditos prepagos, billeteras, pagos a vendedores, puntos de fidelidad. Ledgerly registra quién tiene cuánto, y por qué; el dinero en sí queda en tu banco o proveedor de pagos. Acierta en lo que el código de saldos suele fallar: **contabilidad en centavos enteros**, **asientos de partida doble**, **bloqueo de fila (`SELECT ... FOR UPDATE`)** y **escrituras idempotentes (`Idempotency-Key`)**, en una API en **Clean Architecture en 4 anillos** cuyas reglas de negocio corren sin framework web ni base de datos.
 
 > [!NOTE]
-> Proyecto de portafolio solo con dinero de demostración. Todavía no hay inicio de sesión: el enlace de cada cuenta es su llave. Las cuentas demo se eliminan tras 48 horas y las escrituras tienen límite para proteger los planes gratuitos.
+> Etapa inicial. Hoy la API habla de cuentas, depósitos, retiros y transferencias en USD; claves de API, varias monedas, asientos con varias partes, reservas (holds) y webhooks vienen después (ver el [Roadmap](docs/ROADMAP.md)). El playground en línea usa solo dinero de demostración, todavía no tiene inicio de sesión (el enlace de cada cuenta es su llave), elimina cuentas demo tras 48 horas y limita escrituras para proteger los planes gratuitos.
 
 ## Índice
 
