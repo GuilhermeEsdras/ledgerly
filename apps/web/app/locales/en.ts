@@ -5,21 +5,21 @@ export const en = {
   meta: {
     title: 'Ledgerly',
     description:
-      'A digital wallet built with Nuxt, FastAPI and PostgreSQL: accounts, deposits, withdrawals and transfers with idempotent writes and row locking.',
+      'Ledgerly is an open-source ledger API for the balances in your product: credits, wallets, payouts and points, with double-entry bookkeeping, idempotent writes and safe concurrency.',
   },
   nav: {
     home: 'Ledgerly, home',
     main: 'Main',
-    accounts: 'Accounts',
-    apiDocs: 'API docs',
-    source: 'Source',
-    docs: 'Engineering',
+    accounts: 'Playground',
+    apiDocs: 'API reference',
+    source: 'GitHub',
+    docs: 'How it works',
     language: 'Language',
     skip: 'Skip to content',
   },
   footer: {
-    by: 'A portfolio project by',
-    demo: 'Demo money only: no real payments.',
+    by: 'Open source under the MIT license. Made by',
+    demo: 'The playground uses demo money only.',
   },
   status: {
     checking: 'Checking API…',
@@ -29,21 +29,51 @@ export const en = {
     retry: 'Try again',
   },
   home: {
+    eyebrow: 'Open-source ledger · REST API',
     titleStart: 'Every cent accounted for,',
     titleAccent: 'even under pressure.',
-    lead: 'Ledgerly is a digital wallet: open accounts, deposit, withdraw and transfer. Built with Nuxt, FastAPI and PostgreSQL to show what keeps balances correct when requests retry or arrive at the same time.',
+    lead:
+      'Ledgerly keeps the balances in your product: prepaid credits, wallets, seller payouts, reward points. Double-entry bookkeeping, idempotent writes and safe concurrency come solved, behind a small REST API.',
+    ctaPrimary: 'Try the playground',
+    ctaSecondary: 'See the API',
     features: {
-      centsTitle: 'Integer cents',
-      centsText: 'Amounts never touch floating point, from the database to the screen.',
-      lockTitle: 'Row locking',
-      lockText: 'Two withdrawals at the same moment can’t both spend the same money.',
-      idempotencyTitle: 'Idempotent writes',
-      idempotencyText: 'Retrying a request after a timeout never charges twice.',
+      idempotencyTitle: 'Never charges twice',
+      idempotencyText:
+        'Retry a request as often as you need. With the same Idempotency-Key, the entry is written once.',
+      ledgerTitle: 'Balances that add up',
+      ledgerText:
+        "Every movement is a double-entry journal entry. If it doesn't sum to zero, it isn't saved.",
+      lockTitle: 'Holds up under load',
+      lockText:
+        'Two withdrawals in the same millisecond? One goes through, the other gets insufficient_funds. Never both.',
     },
-    accountsTitle: 'Your accounts',
+    code: {
+      label: 'A transfer, sent twice',
+      first: 'first attempt',
+      retry: 'timed out? send it again with the same key',
+      replayed: 'same answer, money moved once',
+    },
+    useCases: {
+      eyebrow: 'Where it fits',
+      title: 'Anything that has a balance.',
+      lead:
+        'Today the API speaks accounts, deposits, withdrawals and transfers. That is already enough for:',
+      creditsTitle: 'Prepaid credits',
+      creditsText:
+        'One account per customer. Buying a pack is a deposit; each call they make is a withdrawal that can never go below zero.',
+      marketplaceTitle: 'Marketplace balances',
+      marketplaceText:
+        "Buyers pay into the platform's account, and a transfer moves each seller's share, with the order in the description.",
+      pointsTitle: 'Rewards and points',
+      pointsText:
+        'Points earned are deposits, points redeemed are withdrawals, and the statement explains every balance.',
+    },
+    playgroundTitle: 'Playground',
+    playgroundLead:
+      'Open accounts and move demo money through the real API. On an account page, open “Under the hood” and try to break it.',
     accountsHint:
-      "Saved in this browser. There's no sign-in yet: anyone with an account's link can use it, so keep it to demo money. Demo accounts are deleted 48 hours after they're opened.",
-    demo: 'Try with two demo accounts',
+      "Accounts are saved in this browser and deleted after 48 hours. There's no sign-in yet, so anyone with an account's link can use it.",
+    demo: 'Create two demo accounts',
     creating: 'Creating…',
     newAccount: 'Open a new account',
     holderPlaceholder: 'Account holder name',
@@ -58,6 +88,12 @@ export const en = {
     demoGroceries: 'Groceries',
     demoDinner: 'Dinner',
     openAccount: "Open {name}'s account",
+    openSource: {
+      title: 'Open source, MIT licensed.',
+      text:
+        'Read every line, run it locally with Docker in a few commands, or fork it for your product.',
+      cta: 'View on GitHub',
+    },
     cardBrand: 'Ledgerly · USD',
     cardHolder: 'Holder',
     cardBalance: 'Balance',
@@ -66,8 +102,9 @@ export const en = {
   },
   tech: {
     eyebrow: 'Stack',
-    title: 'Built with tools that big teams trust.',
-    lead: 'Each one has a job in the code, explained in the engineering docs: why it was chosen, where it lives and what it would take to scale it.',
+    title: 'Proven tools, each with a job.',
+    lead:
+      'The engineering docs explain why each one was chosen, where it lives in the code and what scaling it would take.',
     listLabel: 'Technologies used in Ledgerly',
     cta: 'Read the engineering docs',
   },
@@ -82,7 +119,7 @@ export const en = {
     retry: 'Try again',
     allAccounts: '← All accounts',
     copyId: 'Copy account ID',
-    forget: 'Forget',
+    forget: 'Remove from list',
     olderFailed: 'Could not load older transactions',
     replayed: 'Replayed, not repeated',
     replayedText: 'Same key {key}: the API returned the stored response. Balance unchanged.',

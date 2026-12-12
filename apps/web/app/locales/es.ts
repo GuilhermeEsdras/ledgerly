@@ -5,21 +5,21 @@ export const es: Messages = {
   meta: {
     title: 'Ledgerly',
     description:
-      'Billetera digital hecha con Nuxt, FastAPI y PostgreSQL: cuentas, depósitos, retiros y transferencias con escritura idempotente y bloqueo de filas.',
+      'Ledgerly es una API de ledger de código abierto para los saldos de tu producto: créditos, billeteras, pagos a vendedores y puntos, con partida doble, escritura idempotente y concurrencia segura.',
   },
   nav: {
     home: 'Ledgerly, inicio',
     main: 'Principal',
-    accounts: 'Cuentas',
-    apiDocs: 'Docs de la API',
-    source: 'Código',
-    docs: 'Ingeniería',
+    accounts: 'Playground',
+    apiDocs: 'Referencia de la API',
+    source: 'GitHub',
+    docs: 'Cómo funciona',
     language: 'Idioma',
     skip: 'Saltar al contenido',
   },
   footer: {
-    by: 'Un proyecto de portafolio de',
-    demo: 'Solo dinero de demostración: ningún pago real.',
+    by: 'Código abierto bajo la licencia MIT. Hecho por',
+    demo: 'El playground usa solo dinero de demostración.',
   },
   status: {
     checking: 'Verificando la API…',
@@ -29,21 +29,50 @@ export const es: Messages = {
     retry: 'Reintentar',
   },
   home: {
+    eyebrow: 'Ledger de código abierto · API REST',
     titleStart: 'Cada centavo en su lugar,',
     titleAccent: 'incluso bajo presión.',
-    lead: 'Ledgerly es una billetera digital: abre cuentas, deposita, retira y transfiere. Hecha con Nuxt, FastAPI y PostgreSQL para mostrar qué mantiene el saldo correcto cuando las solicitudes se repiten o llegan al mismo tiempo.',
+    lead:
+      'Ledgerly guarda los saldos de tu producto: créditos prepagos, billeteras, pagos a vendedores, puntos de fidelidad. Partida doble, escritura idempotente y concurrencia segura vienen resueltas, en una API REST pequeña.',
+    ctaPrimary: 'Probar el playground',
+    ctaSecondary: 'Ver la API',
     features: {
-      centsTitle: 'Centavos enteros',
-      centsText: 'Los montos nunca pasan por punto flotante, de la base de datos a la pantalla.',
-      lockTitle: 'Bloqueo de filas',
-      lockText: 'Dos retiros en el mismo instante no pueden gastar el mismo dinero.',
-      idempotencyTitle: 'Escritura idempotente',
-      idempotencyText: 'Repetir una solicitud tras un timeout nunca cobra dos veces.',
+      idempotencyTitle: 'Nunca cobra dos veces',
+      idempotencyText:
+        'Repite la solicitud las veces que haga falta: con la misma Idempotency-Key, el asiento se escribe una sola vez.',
+      ledgerTitle: 'Saldos que cuadran',
+      ledgerText: 'Cada movimiento es un asiento de partida doble. Si no suma cero, no se guarda.',
+      lockTitle: 'Aguanta la carga',
+      lockText:
+        '¿Dos retiros en el mismo milisegundo? Uno pasa y el otro recibe insufficient_funds. Nunca los dos.',
     },
-    accountsTitle: 'Tus cuentas',
+    code: {
+      label: 'Una transferencia, enviada dos veces',
+      first: 'primer intento',
+      retry: '¿timeout? envíala otra vez con la misma clave',
+      replayed: 'misma respuesta, el dinero se movió una vez',
+    },
+    useCases: {
+      eyebrow: 'Dónde encaja',
+      title: 'Todo lo que tiene saldo.',
+      lead:
+        'Hoy la API habla de cuentas, depósitos, retiros y transferencias. Eso ya alcanza para:',
+      creditsTitle: 'Créditos prepagos',
+      creditsText:
+        'Una cuenta por cliente. Comprar un paquete es un depósito; cada llamada que hace es un retiro que nunca deja el saldo negativo.',
+      marketplaceTitle: 'Saldos de marketplace',
+      marketplaceText:
+        'El comprador paga en la cuenta de la plataforma, y una transferencia mueve la parte de cada vendedor, con el pedido en la descripción.',
+      pointsTitle: 'Puntos y recompensas',
+      pointsText:
+        'Los puntos ganados son depósitos, los canjeados son retiros, y el extracto explica cada saldo.',
+    },
+    playgroundTitle: 'Playground',
+    playgroundLead:
+      'Abre cuentas y mueve dinero de demostración por la API real. En la página de una cuenta, abre “Por dentro” y trata de romperla.',
     accountsHint:
-      'Guardadas en este navegador. Aún no hay inicio de sesión: quien tenga el enlace de una cuenta puede usarla, así que usa solo dinero de demostración. Las cuentas de demostración se borran 48 horas después de abrirse.',
-    demo: 'Probar con dos cuentas de ejemplo',
+      'Las cuentas se guardan en este navegador y se borran a las 48 horas. Aún no hay inicio de sesión, así que quien tenga el enlace de una cuenta puede usarla.',
+    demo: 'Crear dos cuentas de ejemplo',
     creating: 'Creando…',
     newAccount: 'Abrir una cuenta nueva',
     holderPlaceholder: 'Nombre del titular',
@@ -58,6 +87,12 @@ export const es: Messages = {
     demoGroceries: 'Supermercado',
     demoDinner: 'Cena',
     openAccount: 'Abrir la cuenta de {name}',
+    openSource: {
+      title: 'Código abierto, licencia MIT.',
+      text:
+        'Lee cada línea, ejecútalo en local con Docker en pocos comandos o haz un fork para tu producto.',
+      cta: 'Ver en GitHub',
+    },
     cardBrand: 'Ledgerly · USD',
     cardHolder: 'Titular',
     cardBalance: 'Saldo',
@@ -66,8 +101,9 @@ export const es: Messages = {
   },
   tech: {
     eyebrow: 'Stack',
-    title: 'Hecho con las herramientas en las que confían los grandes equipos.',
-    lead: 'Cada una tiene una función en el código, explicada en los docs de ingeniería: por qué se eligió, dónde está y qué haría falta para escalarla.',
+    title: 'Herramientas probadas, cada una con su función.',
+    lead:
+      'Los docs de ingeniería explican por qué se eligió cada una, dónde vive en el código y qué haría falta para escalarla.',
     listLabel: 'Tecnologías usadas en Ledgerly',
     cta: 'Leer los docs de ingeniería',
   },
@@ -82,7 +118,7 @@ export const es: Messages = {
     retry: 'Reintentar',
     allAccounts: '← Todas las cuentas',
     copyId: 'Copiar ID de la cuenta',
-    forget: 'Olvidar',
+    forget: 'Quitar de la lista',
     olderFailed: 'No se pudieron cargar transacciones anteriores',
     replayed: 'Reutilizada, no repetida',
     replayedText: 'Misma clave {key}: la API devolvió la respuesta guardada. El saldo no cambió.',
@@ -157,7 +193,7 @@ export const es: Messages = {
       'y el saldo cambia dentro de una transacción con la fila bloqueada en la base de datos. Intenta romperlo:',
     replayTitle: 'Reenviar la última operación',
     replayText: 'Misma clave. La API repite su primera respuesta y el saldo no se mueve.',
-    raceTitle: 'Enfrentar dos retiros',
+    raceTitle: 'Dos retiros al mismo tiempo',
     raceText: 'Ambos piden el saldo completo en el mismo instante. Solo uno puede ganar.',
     logLabel: 'Solicitudes recientes a la API',
     logEmpty: 'Las solicitudes de esta pestaña aparecerán aquí.',
