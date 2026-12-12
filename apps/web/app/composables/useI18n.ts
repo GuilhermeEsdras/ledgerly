@@ -5,7 +5,7 @@ import type { MessageKey, Messages } from '~/locales/types'
 import { ApiError } from '~/shared/api/errors'
 import { API_LIMITS } from '~/types/api-contract'
 import { type Locale, resolveLocale, translate } from '~/utils/i18n'
-import { formatCents } from '~/utils/money'
+import { decimalSeparatorOf, formatCents } from '~/utils/money'
 
 export const LOCALES = [
   { code: 'en', label: 'English', short: 'EN', intl: 'en-US' },
@@ -26,6 +26,8 @@ export function useI18n() {
   const locale = useState<Locale>('locale', () => resolveLocale(cookie.value))
 
   const intl = computed(() => LOCALES.find((item) => item.code === locale.value)!.intl)
+  /** "." or ",": how the current language writes the decimal point in amounts. */
+  const decimalSeparator = computed(() => decimalSeparatorOf(intl.value))
 
   function setLocale(next: Locale) {
     locale.value = next
@@ -47,5 +49,5 @@ export function useI18n() {
     return t(`errors.${code}`, { max: API_LIMITS.ownerNameMaxLength })
   }
 
-  return { locale, intl, setLocale, t, money, describeError }
+  return { locale, intl, decimalSeparator, setLocale, t, money, describeError }
 }
