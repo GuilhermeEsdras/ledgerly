@@ -1,6 +1,22 @@
+<a id="top"></a>
+
 # Ledgerly Web
 
+[← API README](../api/README.md) · [Root README](../../README.md) · [Architecture](../../docs/en/ARCHITECTURE.md) · [Deploy →](../../docs/DEPLOY.md)
+
 Nuxt 4 + TypeScript, served under `/ledgerly/` (see `app.baseURL` in `nuxt.config.ts`).
+
+## Table of Contents
+
+- [Commands](#commands)
+- [Pages](#pages)
+- [Structure](#structure)
+- [How API calls work](#how-api-calls-work)
+- [Languages](#languages)
+- [Typography](#typography)
+- [Motion](#motion)
+- [Icons](#icons)
+- [Note on TypeScript](#note-on-typescript)
 
 ## Commands
 
@@ -85,3 +101,11 @@ as `components/LedgerlyMark.vue`; `public/og.png` is the 1200 × 630 social prev
 
 TypeScript is pinned to 6.x (`pnpm-workspace.yaml` → `overrides`). TypeScript 7 has no
 JavaScript API yet, which typescript-eslint, vue-tsc and openapi-typescript depend on.
+
+---
+
+<p align="center">
+  <a href="../api/README.md">← Previous: API README</a> ·
+  <a href="../../docs/en/ARCHITECTURE.md">Next: Architecture →</a> ·
+  <a href="#top">↑ Back to top</a>
+</p>
